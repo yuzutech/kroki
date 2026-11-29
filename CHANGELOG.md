@@ -11,6 +11,12 @@ versioned entry and uses it as the GitHub release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- D2: unless Kroki is running in `UNSAFE` mode, an `icon` or an image naming a local file is now an error instead of being kept as a link in the SVG. ([#2308](https://github.com/yuzutech/kroki/pull/2308))
+- D2: in `UNSAFE` mode, icons and images hosted on a private, loopback or link-local address are no longer fetched unless the `D2_ALLOW_PRIVATE_NETWORK` environment variable is set to `1`. ([#2308](https://github.com/yuzutech/kroki/pull/2308))
+- D2: error messages no longer include the partially rendered SVG. ([#2308](https://github.com/yuzutech/kroki/pull/2308))
+
 ### Diagram libraries
 
 - Update D2 to 0.10.0 and use its built-in local-file controls. Manual installations can use the official D2 release. ([#2308](https://github.com/yuzutech/kroki/pull/2308))

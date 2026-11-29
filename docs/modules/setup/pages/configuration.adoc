@@ -131,7 +131,12 @@ A node's `icon` or `background` naming a URL or a local file is ignored instead 
 === D2
 
 Unless Kroki is running in `UNSAFE` mode, D2 runs with the `--allow-local-files=false` and `--bundle=false` flags.
-An `icon` or an image naming a local file or a URL is kept as a link in the SVG instead of being read or fetched and embedded, and importing a file (`@file`) is an error, so a diagram cannot make the server read a local file or request an internal URL.
+An `icon` or an image naming a URL is kept as a link in the SVG instead of being fetched and embedded.
+An `icon` or an image naming a local file is an error, and so is importing a file (`@file`), so a diagram cannot make the server read a local file or request an internal URL.
+
+In `UNSAFE` mode, D2 fetches and embeds the icons and images named by a URL, but it still refuses to connect to a private, loopback or link-local address.
+If your icons are hosted on a private network, set the `D2_ALLOW_PRIVATE_NETWORK` environment variable to `1` on the Kroki server.
+Since a diagram can then make the server request any internal URL, only do so when every diagram source is trusted.
 
 NOTE: If you install Kroki manually, use the official https://github.com/d2lang/d2/releases/tag/v0.10.0[D2 v0.10.0] release or later for built-in `--allow-local-files` support.
 
