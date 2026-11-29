@@ -1,6 +1,7 @@
 package io.kroki.server.service;
 
 import io.kroki.server.action.Commander;
+import io.kroki.server.error.DiagramException;
 import io.kroki.server.format.FileFormat;
 import io.vertx.core.Vertx;
 import io.vertx.core.json.JsonObject;
@@ -13,6 +14,8 @@ import org.mockito.Mockito;
 
 import java.util.concurrent.TimeUnit;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -92,5 +95,52 @@ public class D2ServiceTest {
   public void should_pass_the_other_options() throws Throwable {
     convert(JsonObject.of("pad", "10", "animate-interval", "1000", "sketch", "", "scale", "2"));
     Mockito.verify(commanderMock).execute("a -> b".getBytes(), "/path/to/d2", "--allow-local-files=false", "--bundle=false", "--pad=10", "--animate-interval=1000", "--sketch", "--scale=2", "-");
+  }
+
+  @Test
+  public void should_return_the_output_when_the_command_succeeds() {
+    byte[] result = D2.COMMAND_STATUS_HANDLER.handle(0, "<svg>d2</svg>".getBytes(), "success: successfully compiled - to - in 2ms\n".getBytes());
+    assertThat(result).isEqualTo("<svg>d2</svg>".getBytes());
+  }
+
+  @Test
+  public void should_report_a_clear_error_when_an_icon_names_a_local_file() {
+    String stderr = """
+      err: failed to bundle image: imageasset: classify source "./logo.png": localfile: access denied: local-file access is disabled
+      err: failed to bundle image: imageasset: classify source "/etc/passwd": localfile: access denied: local-file access is disabled
+      err: failed to fully compile (partial render written) -: failed to bundle images: imageasset: classify source "./logo.png": localfile: access denied: local-file access is disabled
+      """;
+    assertThatThrownBy(() -> D2.COMMAND_STATUS_HANDLER.handle(1, "<svg>partial render</svg>".getBytes(), stderr.getBytes()))
+      .isInstanceOf(DiagramException.class)
+      .hasMessage("Unable to read \"./logo.png\", \"/etc/passwd\" because local file access is disabled. " +
+        "An icon, an image or an import cannot name a local file unless Kroki is running in UNSAFE mode.");
+  }
+
+  @Test
+  public void should_report_a_clear_error_when_an_import_names_a_local_file() {
+    String stderr = "err: failed to compile -: -:1:4: failed to import \"file.d2\": localfile: access denied: local-file access is disabled\n";
+    assertThatThrownBy(() -> D2.COMMAND_STATUS_HANDLER.handle(1, new byte[0], stderr.getBytes()))
+      .isInstanceOf(DiagramException.class)
+      .hasMessage("Unable to read \"file.d2\" because local file access is disabled. " +
+        "An icon, an image or an import cannot name a local file unless Kroki is running in UNSAFE mode.");
+  }
+
+  @Test
+  public void should_not_include_the_partial_render_in_the_error_message() {
+    String stderr = """
+      err: failed to bundle image: imageasset: load "http://127.0.0.1/db.svg": HTTP request failed
+      err: failed to fully compile (partial render written) -: failed to bundle images: imageasset: load "http://127.0.0.1/db.svg": HTTP request failed
+      """;
+    assertThatThrownBy(() -> D2.COMMAND_STATUS_HANDLER.handle(1, "<svg>partial render</svg>".getBytes(), stderr.getBytes()))
+      .isInstanceOf(DiagramException.class)
+      .hasMessage(stderr.trim() + " (exit code 1)");
+  }
+
+  @Test
+  public void should_report_the_syntax_error() {
+    String stderr = "err: failed to compile -: -:1:1: connection missing destination\n";
+    assertThatThrownBy(() -> D2.COMMAND_STATUS_HANDLER.handle(1, new byte[0], stderr.getBytes()))
+      .isInstanceOf(DiagramException.class)
+      .hasMessage("err: failed to compile -: -:1:1: connection missing destination (exit code 1)");
   }
 }

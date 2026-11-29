@@ -1,9 +1,11 @@
 package io.kroki.server.service;
 
+import io.kroki.server.action.CommandStatusHandler;
 import io.kroki.server.action.Commander;
 import io.kroki.server.decode.DiagramSource;
 import io.kroki.server.decode.SourceDecoder;
 import io.kroki.server.error.DecodeException;
+import io.kroki.server.error.DiagramException;
 import io.kroki.server.format.FileFormat;
 import io.kroki.server.option.DiagramOption;
 import io.kroki.server.security.SafeMode;
@@ -13,10 +15,16 @@ import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static java.util.Map.entry;
 
@@ -30,6 +38,41 @@ public class D2 implements DiagramService {
   private static final DiagramOption ANIMATE_INTERVAL = DiagramOption.value("animate-interval", "Interval between animation frames.");
   private static final DiagramOption SKETCH = DiagramOption.flag("sketch", "Render the diagram in a hand-drawn sketch style.");
   private static final DiagramOption SCALE = DiagramOption.value("scale", "Scale factor for the rendered diagram.");
+
+  // d2 reports each local file it was not allowed to read (--allow-local-files=false), for instance:
+  // err: failed to bundle image: imageasset: classify source "./logo.png": localfile: access denied: local-file access is disabled
+  // err: failed to compile -: -:1:4: failed to import "file.d2": localfile: access denied: local-file access is disabled
+  private static final Pattern LOCAL_FILE_DENIED_RX = Pattern.compile("\"([^\"\n]+)\": localfile: access denied");
+
+  /**
+   * Reports the error written by d2 on stderr.
+   * <p>
+   * When d2 fails after rendering the diagram (for instance, when it cannot embed an icon), stdout contains
+   * a partial render which must not be part of the error message.
+   */
+  static final CommandStatusHandler COMMAND_STATUS_HANDLER = new CommandStatusHandler() {
+    @Override
+    public byte[] handle(int exitValue, byte[] stdout, byte[] stderr) {
+      if (exitValue == 0) {
+        return stdout;
+      }
+      String errorMessage = new String(stderr, StandardCharsets.UTF_8).trim();
+      Set<String> localFiles = new LinkedHashSet<>();
+      Matcher matcher = LOCAL_FILE_DENIED_RX.matcher(errorMessage);
+      while (matcher.find()) {
+        localFiles.add(matcher.group(1));
+      }
+      if (!localFiles.isEmpty()) {
+        String names = localFiles.stream().map(name -> '"' + name + '"').collect(Collectors.joining(", "));
+        throw new DiagramException("Unable to read " + names + " because local file access is disabled. " +
+          "An icon, an image or an import cannot name a local file unless Kroki is running in UNSAFE mode.");
+      }
+      if (errorMessage.isEmpty()) {
+        return CommandStatusHandler.super.handle(exitValue, stdout, stderr);
+      }
+      throw new DiagramException(errorMessage + " (exit code " + exitValue + ")");
+    }
+  };
 
   private final Vertx vertx;
   private final String binPath;
@@ -60,7 +103,11 @@ public class D2 implements DiagramService {
     entry("c4", 303)
   );
 
-  public D2(Vertx vertx, JsonObject config, Commander commander) {
+  public D2(Vertx vertx, JsonObject config) {
+    this(vertx, config, new Commander(config, COMMAND_STATUS_HANDLER));
+  }
+
+  D2(Vertx vertx, JsonObject config, Commander commander) {
     this.vertx = vertx;
     this.binPath = config.getString("KROKI_D2_BIN_PATH", "d2");
     this.sourceDecoder = new SourceDecoder() {
