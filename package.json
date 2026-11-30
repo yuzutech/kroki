@@ -9,6 +9,7 @@
   "private": true,
   "scripts": {
     "test": "node --test-force-exit ci/tests/smoke.js",
+    "errors": "node ci/tests/show-errors.js",
     "update-versions": "node ci/tasks/update-versions.js"
   },
   "dependencies": {

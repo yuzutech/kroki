@@ -1,0 +1,4 @@
+packetdiag {
+  A -> B;
+  B -> -> C;
+}

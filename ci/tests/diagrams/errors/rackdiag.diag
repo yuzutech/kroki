@@ -1,0 +1,4 @@
+rackdiag {
+  A -> B;
+  B -> -> C;
+}

@@ -1,0 +1,5 @@
+[Person]
+*name
+height
+[Location]
+Person *--1 -> Location
