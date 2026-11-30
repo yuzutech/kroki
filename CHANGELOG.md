@@ -13,9 +13,17 @@ versioned entry and uses it as the GitHub release notes.
 
 ### Changed
 
+- A conversion that times out now returns a `504` status (instead of `500`) with a message that tells the client to simplify the diagram or retry, instead of `Internal Server Error` ([#2310](https://github.com/yuzutech/kroki/pull/2310))
+- An invalid JSON request body now returns a `400` status (instead of `500`) with a message that tells where the JSON is invalid ([#2310](https://github.com/yuzutech/kroki/pull/2310))
+- Requests rejected before reaching a diagram library (body too large, multipart body, invalid `Origin` header, `diagram_options` that is not an object) now return an `invalid-request` error with a message that explains the cause, instead of `Internal Server Error` ([#2310](https://github.com/yuzutech/kroki/pull/2310))
 - D2: unless Kroki is running in `UNSAFE` mode, an `icon` or an image naming a local file is now an error instead of being kept as a link in the SVG. ([#2308](https://github.com/yuzutech/kroki/pull/2308))
 - D2: in `UNSAFE` mode, icons and images hosted on a private, loopback or link-local address are no longer fetched unless the `D2_ALLOW_PRIVATE_NETWORK` environment variable is set to `1`. ([#2308](https://github.com/yuzutech/kroki/pull/2308))
 - D2: error messages no longer include the partially rendered SVG. ([#2308](https://github.com/yuzutech/kroki/pull/2308))
+
+### Fixed
+
+- A diagram sent in a POST request with `Content-Type: application/x-www-form-urlencoded` (the default of `curl -d`) is no longer rejected with a `400` or `500` `Internal Server Error` when it is longer than 8192 bytes or contains a `%` that is not an escape sequence (a Mermaid `%%` comment, for instance) ([#2310](https://github.com/yuzutech/kroki/pull/2310))
+- When a diagram binary exits before reading the whole diagram source, the error of the binary is now returned instead of a `500` `Internal Server Error` (`Broken pipe`) ([#2310](https://github.com/yuzutech/kroki/pull/2310))
 
 ### Diagram libraries
 

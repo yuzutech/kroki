@@ -1,6 +1,7 @@
 package io.kroki.server.action;
 
 import io.kroki.server.error.BadRequestException;
+import io.kroki.server.error.DiagramException;
 import io.kroki.server.unit.TimeValue;
 import io.vertx.core.json.JsonObject;
 import org.junit.jupiter.api.Test;
@@ -86,6 +87,19 @@ class CommanderTest {
       }
     } else {
       logger.warn("/usr/bin/dot not found, unable to run the test, ignoring.");
+    }
+  }
+
+  @Test
+  void should_report_the_command_error_when_the_command_exits_before_reading_its_input() {
+    if (Files.isExecutable(Paths.get("/bin/sh"))) {
+      // larger than the pipe buffer: writing to stdin fails with "Broken pipe" once the command has exited
+      byte[] source = new byte[4 * 1024 * 1024];
+      Commander commander = new Commander(new JsonObject());
+      assertThatThrownBy(() -> commander.execute(source, "/bin/sh", "-c", "echo 'syntax error in line 1' >&2; exit 1"))
+        .isInstanceOf(DiagramException.class)
+        .hasMessageContaining("syntax error in line 1")
+        .hasMessageContaining("(exit code 1)");
     }
   }
 

@@ -2,7 +2,6 @@ package io.kroki.server.service;
 
 import io.kroki.server.error.BadRequestException;
 import io.kroki.server.error.UnsupportedDiagramTypeException;
-import io.kroki.server.error.UnsupportedFormatException;
 import io.kroki.server.format.FileFormat;
 import io.vertx.core.Handler;
 import io.vertx.core.MultiMap;
@@ -25,7 +24,13 @@ public class DiagramRest {
         routingContext.fail(new BadRequestException("Request body must not be empty."));
         return;
       }
-      JsonObject body = new JsonObject(bodyAsString);
+      JsonObject body;
+      try {
+        body = DiagramHandler.parseJsonBody(bodyAsString);
+      } catch (BadRequestException e) {
+        routingContext.fail(e);
+        return;
+      }
       String diagramSource = body.getString("diagram_source");
       if (diagramSource == null || diagramSource.trim().isEmpty()) {
         routingContext.fail(new BadRequestException("Field diagram_source must not be empty."));
@@ -48,13 +53,13 @@ public class DiagramRest {
       }
       try {
         FileFormat fileFormat = diagramHandler.validate(diagramType, outputFormat);
-        JsonObject diagramOptions = body.getJsonObject("diagram_options", new JsonObject());
+        JsonObject diagramOptions = DiagramHandler.getDiagramOptions(body);
         HttpServerRequest request = routingContext.request();
         MultiMap headers = request.headers();
         MultiMap params = request.params();
         JsonObject options = DiagramHandler.getOptions(diagramOptions, headers, params);
         diagramHandler.convert(routingContext, diagramSource, diagramType, fileFormat, options);
-      } catch (UnsupportedFormatException e) {
+      } catch (BadRequestException e) {
         routingContext.fail(e);
       }
     };

@@ -3,6 +3,7 @@ package io.kroki.server.error;
 import com.kitfox.svg.SVGException;
 import io.kroki.server.log.Logging;
 import io.vertx.core.Vertx;
+import io.vertx.core.VertxException;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpServerResponse;
@@ -10,6 +11,7 @@ import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.MIMEHeader;
 import io.vertx.ext.web.RoutingContext;
+import io.vertx.ext.web.handler.BodyHandler;
 import org.owasp.html.HtmlPolicyBuilder;
 import org.owasp.html.PolicyFactory;
 import org.slf4j.Logger;
@@ -75,9 +77,18 @@ public class ErrorHandler implements io.vertx.ext.web.handler.ErrorHandler {
 
   private final PolicyFactory htmlSanitizer;
 
+  /**
+   * Maximum size of a request body in bytes, reported to the client when the body is too large.
+   */
+  private final long bodyLimit;
 
   public ErrorHandler(Vertx vertx, boolean displayExceptionDetails) {
+    this(vertx, displayExceptionDetails, BodyHandler.DEFAULT_BODY_LIMIT);
+  }
+
+  public ErrorHandler(Vertx vertx, boolean displayExceptionDetails, long bodyLimit) {
     this.displayExceptionDetails = displayExceptionDetails;
+    this.bodyLimit = bodyLimit;
     String stylesheet = vertx.fileSystem().readFileBlocking("web/root/css/main.css").toString();
     String logo = vertx.fileSystem().readFileBlocking("web/root/assets/logo.svg").toString();
     this.errorTemplate = vertx.fileSystem().readFileBlocking("web/error.html").toString()
@@ -132,21 +143,46 @@ public class ErrorHandler implements io.vertx.ext.web.handler.ErrorHandler {
       statusMessage = "Service Unavailable";
       htmlErrorMessage = ((ServiceUnavailableException) failure).getMessageHTML();
       errorType = ErrorType.SERVICE_UNAVAILABLE;
+    } else if (isTimeout(failure)) {
+      errorCode = 504;
+      statusMessage = "Gateway Timeout";
+      errorMessage = "The diagram conversion timed out. The diagram may be too large or too complex, or the server is busy: simplify the diagram or retry later.";
+      errorType = ErrorType.TIMEOUT;
+    } else if (errorCode >= 400 && errorCode <= 499) {
+      // the request was rejected by a Vert.x handler (body handler, CORS handler...) before reaching Kroki
+      statusMessage = statusMessageMap.getOrDefault(errorCode, "Bad Request");
+      errorMessage = getClientErrorMessage(errorCode, failure, statusMessage);
+      errorType = ErrorType.INVALID_REQUEST;
     } else {
       if (errorCode < 400 || errorCode > 599) {
         // unexpected error code!
         logger.warn("Unexpected error code in ErrorHandler. Got: " + errorCode + ". Error code must be within 400 and 599, fallback to 500");
         errorCode = 500;
       }
-      if (displayExceptionDetails) {
+      if (displayExceptionDetails && failure != null) {
         errorMessage = Objects.requireNonNullElse(failure.getMessage(), "Internal Server Error");
       } else {
         errorMessage = "Internal Server Error";
       }
       statusMessage = "Internal Server Error";
-      errorType = isTimeout(failure) ? ErrorType.TIMEOUT : ErrorType.INTERNAL;
+      errorType = ErrorType.INTERNAL;
     }
     handleError(new ErrorContext(context.request(), context.response(), statusMessage, new ErrorInfo(context.failure(), errorCode, errorMessage, htmlErrorMessage, errorType)));
+  }
+
+  private String getClientErrorMessage(int errorCode, Throwable failure, String statusMessage) {
+    if (errorCode == 413) {
+      return "The request body exceeds " + bodyLimit + " bytes. You can update this value by setting KROKI_BODY_LIMIT environment variable.";
+    }
+    if (errorCode == 403 && failure instanceof VertxException) {
+      // CORS handler
+      return "The Origin header of the request is not a valid origin.";
+    }
+    if (errorCode == 400 && failure != null) {
+      // body handler
+      return "Unable to read the request body. Send the diagram source as plain text (Content-Type: text/plain) or as JSON (Content-Type: application/json).";
+    }
+    return statusMessage;
   }
 
   private static boolean isTimeout(Throwable failure) {

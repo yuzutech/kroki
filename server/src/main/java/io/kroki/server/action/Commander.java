@@ -55,19 +55,13 @@ public class Commander {
     ByteArrayOutputStream stderrBuffer = new ByteArrayOutputStream();
     Thread readProcessStderr = readProcessStderr(process, stderrBuffer);
 
-    OutputStream stdin = process.getOutputStream();
-    stdin.write(source);
-    try {
-      stdin.flush();
+    // the command can exit before reading its whole input (for instance, on a syntax error at the beginning of a large diagram),
+    // writing to stdin then fails with "Broken pipe": the exit code and stderr tell what went wrong, not this exception.
+    IOException stdinException = null;
+    try (OutputStream stdin = process.getOutputStream()) {
+      stdin.write(source);
     } catch (IOException e) {
-      logger.error("Error while flushing stdin on command: " + Arrays.toString(cmd), e);
-      throw e;
-    }
-    try {
-      stdin.close();
-    } catch (IOException e) {
-      logger.error("Error while closing stdin on command: " + Arrays.toString(cmd), e);
-      throw e;
+      stdinException = e;
     }
 
     process.waitFor(this.commandTimeout.duration(), this.commandTimeout.timeUnit());
@@ -82,6 +76,10 @@ public class Commander {
       throw new InterruptedIOException("Process was forcibly killed (not responding after " + this.commandTimeout + " seconds)");
     }
     int exitValue = process.exitValue();
+    if (stdinException != null && exitValue == 0) {
+      logger.error("Error while writing to stdin on command: " + Arrays.toString(cmd), stdinException);
+      throw stdinException;
+    }
     return commandStatusHandler.handle(exitValue, output, stderrBuffer.toByteArray());
   }
 

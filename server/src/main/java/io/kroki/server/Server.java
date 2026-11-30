@@ -10,9 +10,11 @@ import io.kroki.server.registry.CompanionRegistry;
 import io.kroki.server.registry.CompanionServiceHandler;
 import io.kroki.server.security.SafeMode;
 import io.kroki.server.service.*;
+import io.netty.handler.codec.http.HttpHeaderValues;
 import io.vertx.config.ConfigRetriever;
 import io.vertx.core.*;
 import io.vertx.core.buffer.Buffer;
+import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.HttpServer;
 import io.vertx.core.http.HttpServerOptions;
@@ -68,11 +70,15 @@ public class Server extends AbstractVerticle {
     serverOptions.setSsl(enableSSL);
     setPemKeyCertOptions(config, serverOptions, enableSSL);
     HttpServer server = vertx.createHttpServer(serverOptions);
-    ErrorHandler errorHandler = new ErrorHandler(vertx, config.getBoolean("KROKI_DISPLAY_EXCEPTION_DETAILS", false));
+    ErrorHandler errorHandler = new ErrorHandler(vertx, config.getBoolean("KROKI_DISPLAY_EXCEPTION_DETAILS", false), getBodyLimit(config));
     return server
       .invalidRequestHandler(new InvalidRequestHandler(errorHandler, serverOptions.getMaxInitialLineLength()))
       .requestHandler(createRouter(vertx, vertxOptions, config, errorHandler))
       .listen(getListenAddress(config));
+  }
+
+  private static long getBodyLimit(JsonObject config) {
+    return config.getLong("KROKI_BODY_LIMIT", BodyHandler.DEFAULT_BODY_LIMIT);
   }
 
   /**
@@ -80,7 +86,18 @@ public class Server extends AbstractVerticle {
    */
   static Router createRouter(Vertx vertx, VertxOptions vertxOptions, JsonObject config, ErrorHandler errorHandler) {
     Router router = Router.router(vertx);
-    BodyHandler bodyHandler = BodyHandler.create(false).setBodyLimit(config.getLong("KROKI_BODY_LIMIT", BodyHandler.DEFAULT_BODY_LIMIT));
+    BodyHandler bodyHandler = BodyHandler.create(false).setBodyLimit(getBodyLimit(config));
+    // Kroki does not read forms, the request body is the diagram source (or a JSON object).
+    // "curl -d" sends "Content-Type: application/x-www-form-urlencoded": do not let the body handler parse the diagram source as a form,
+    // it fails when the source is not a valid form (a field longer than 8192 bytes, a percent sign that is not an escape sequence...).
+    router.route().handler(routingContext -> {
+      MultiMap headers = routingContext.request().headers();
+      String contentType = headers.get(HttpHeaders.CONTENT_TYPE);
+      if (contentType != null && contentType.toLowerCase().startsWith(HttpHeaderValues.APPLICATION_X_WWW_FORM_URLENCODED.toString())) {
+        headers.set(HttpHeaders.CONTENT_TYPE, HttpHeaderValues.TEXT_PLAIN);
+      }
+      routingContext.next();
+    });
     Delegator delegator = new Delegator(vertx, config);
     // Content Security Policy
     // Diagram libraries may embed user-provided content in the generated SVG.

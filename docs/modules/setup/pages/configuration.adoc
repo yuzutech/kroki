@@ -521,6 +521,8 @@ KROKI_MAX_BODY_SIZE:: The maximum size of the http body. If the size of the body
 
 NOTE: These variables are only available on the diagrams.net, excalidraw and mermaid containers.
 
+KROKI_BODY_LIMIT:: The maximum size, in bytes, of the http body accepted by the main Kroki server. If the size of the body exceeds this value, 413 (Content Too Large) response status code is sent. Defaults to `10485760` (10 MB).
+
 == Excalidraw static assets
 
 By default, Excalidraw loads assets from a public CDN (https://unpkg.com).
