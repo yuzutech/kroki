@@ -14,9 +14,18 @@ function convert() {
   }
 }
 
-// Only print the message of the error: the stack trace names files of the server and does not help to fix the diagram.
+// Report the error as a JSON object on stderr, with its location in the diagram source when JSON5 gives it.
+// The server returns the message and the location to the client as is (see CommandStatusHandler).
 function fail(err) {
-  console.error(typeof err?.message === 'string' && err.message !== '' ? err.message : String(err))
+  const error = {
+    message: typeof err?.message === 'string' && err.message !== '' ? err.message : String(err)
+  }
+  // JSON5 syntax error: the line and the column start at 1
+  if (Number.isInteger(err?.lineNumber) && Number.isInteger(err?.columnNumber)) {
+    error.line = err.lineNumber
+    error.column = err.columnNumber
+  }
+  console.error(JSON.stringify({ error }))
   process.exit(1)
 }
 
