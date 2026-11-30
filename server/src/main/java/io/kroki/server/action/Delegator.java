@@ -138,7 +138,7 @@ public class Delegator {
     });
   }
 
-  private static Integer getPositiveInteger(JsonObject json, String key) {
+  static Integer getPositiveInteger(JsonObject json, String key) {
     if (json.getValue(key) instanceof Number number && number.intValue() > 0 && number.doubleValue() == number.intValue()) {
       return number.intValue();
     }

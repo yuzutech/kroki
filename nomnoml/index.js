@@ -16,9 +16,25 @@ function convert() {
   }
 }
 
-// Only print the message of the error: the stack trace names files of the server and does not help to fix the diagram.
+// Report the error as a JSON object on stderr, with its location in the diagram source when nomnoml gives it.
+// The server returns the message and the location to the client as is (see CommandStatusHandler).
 function fail(err) {
-  console.error(typeof err?.message === 'string' && err.message !== '' ? err.message : String(err))
+  const error = {
+    message: typeof err?.message === 'string' && err.message !== '' ? err.message : String(err)
+  }
+  // ParseError: the line starts at 1 but the column starts at 0, the server expects both to start at 1.
+  // Write the message again so that it gives the same column as the "column" field.
+  if (
+    Number.isInteger(err?.line) &&
+    Number.isInteger(err?.column) &&
+    typeof err.expected === 'string' &&
+    typeof err.actual === 'string'
+  ) {
+    error.line = err.line
+    error.column = err.column + 1
+    error.message = `Parse error at line ${error.line} column ${error.column}, expected ${err.expected} but got ${err.actual}`
+  }
+  console.error(JSON.stringify({ error }))
   process.exit(1)
 }
 
