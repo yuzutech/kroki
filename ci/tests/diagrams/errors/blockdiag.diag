@@ -1,0 +1,4 @@
+blockdiag {
+  A -> B;
+  B -> -> C;
+}

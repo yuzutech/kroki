@@ -10,9 +10,14 @@ function convert() {
     const result = convertWaveDrom(source)
     console.log(result)
   } catch (err) {
-    console.error(err)
-    process.exit(1)
+    fail(err)
   }
+}
+
+// Only print the message of the error: the stack trace names files of the server and does not help to fix the diagram.
+function fail(err) {
+  console.error(typeof err?.message === 'string' && err.message !== '' ? err.message : String(err))
+  process.exit(1)
 }
 
 const [, , ...args] = process.argv

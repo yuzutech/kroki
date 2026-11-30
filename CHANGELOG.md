@@ -19,6 +19,8 @@ versioned entry and uses it as the GitHub release notes.
 ### Changed
 
 - Pikchr: error messages now start with the error and its location, followed by the excerpt of the diagram source printed by Pikchr (the error used to come last), and no longer end with `(exit code 1)` ([#2313](https://github.com/yuzutech/kroki/pull/2313))
+- Nomnoml, Bytefield, DBML, WaveDrom, Vega, Vega-Lite, UMLet, WireViz and Ditaa: error messages no longer include a stack trace (JavaScript, Java or Python) or the warnings of the logging library, only the error reported by the diagram library ([#2314](https://github.com/yuzutech/kroki/pull/2314))
+- DBML: when a diagram is accepted by the parser but incomplete (an empty table, for instance), the error message now names the faulty element instead of the raw validation report ([#2314](https://github.com/yuzutech/kroki/pull/2314))
 - A conversion that times out now returns a `504` status (instead of `500`) with a message that tells the client to simplify the diagram or retry, instead of `Internal Server Error` ([#2310](https://github.com/yuzutech/kroki/pull/2310))
 - An invalid JSON request body now returns a `400` status (instead of `500`) with a message that tells where the JSON is invalid ([#2310](https://github.com/yuzutech/kroki/pull/2310))
 - Requests rejected before reaching a diagram library (body too large, multipart body, invalid `Origin` header, `diagram_options` that is not an object) now return an `invalid-request` error with a message that explains the cause, instead of `Internal Server Error` ([#2310](https://github.com/yuzutech/kroki/pull/2310))

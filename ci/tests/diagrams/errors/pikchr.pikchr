@@ -1,0 +1,3 @@
+box "Hello"
+arrow
+box "World" foo bar

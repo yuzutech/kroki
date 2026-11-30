@@ -143,6 +143,6 @@ public class PikchrServiceTest {
   public void should_report_the_output_when_the_error_has_an_unexpected_format() {
     assertThatThrownBy(() -> Pikchr.COMMAND_STATUS_HANDLER.handle(2, "something went wrong\n".getBytes(), "out of memory\n".getBytes()))
       .isInstanceOf(DiagramException.class)
-      .hasMessage("something went wrong\nout of memory\n (exit code 2)");
+      .hasMessage("something went wrong\nout of memory (exit code 2)");
   }
 }

@@ -2,6 +2,7 @@ import { describe, it } from 'node:test'
 import { deepEqual } from 'node:assert'
 import fs from 'node:fs/promises'
 import * as url from 'node:url'
+import { errorTests, NOISE_RX, requestError } from './errors.js'
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url))
 
@@ -109,6 +110,29 @@ describe('Diagrams', function () {
           throw err
         }
       })
+    })
+  })
+})
+
+describe('Diagram errors', function () {
+  errorTests.forEach((testCase) => {
+    it(`${testCase.engine} should explain why ${testCase.file} is invalid`, async () => {
+      const { status, error, body } = await requestError('http://localhost:8000', testCase)
+      try {
+        deepEqual(status, 400, `status code must be 400 but was: ${status}`)
+        deepEqual(error?.type, 'diagram-error')
+        deepEqual(testCase.message.test(error.message), true, `message must match ${testCase.message}`)
+        deepEqual(NOISE_RX.test(error.message), false, 'message must not contain a stack trace or logging noise')
+        if (testCase.line !== undefined) {
+          deepEqual(error.line, testCase.line)
+        }
+        if (testCase.column !== undefined) {
+          deepEqual(error.column, testCase.column)
+        }
+      } catch (err) {
+        console.log('response:', body)
+        throw err
+      }
     })
   })
 })

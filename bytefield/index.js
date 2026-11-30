@@ -35,7 +35,19 @@ function convert() {
   if (source === '') {
     return
   }
-  process.stdout.write(bytefieldProcessor(source))
+  let svg
+  try {
+    svg = bytefieldProcessor(source)
+  } catch (err) {
+    fail(err)
+  }
+  process.stdout.write(svg)
+}
+
+// Only print the message of the error: the stack trace names files of the server and does not help to fix the diagram.
+function fail(err) {
+  console.error(typeof err?.message === 'string' && err.message !== '' ? err.message : String(err))
+  process.exit(1)
 }
 
 const [, , ...args] = process.argv

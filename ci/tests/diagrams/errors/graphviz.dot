@@ -1,0 +1,4 @@
+digraph G {
+  Hello -> World
+  World -> -> Kroki
+}

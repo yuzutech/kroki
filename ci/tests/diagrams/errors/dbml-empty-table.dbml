@@ -1,0 +1,7 @@
+Table users {
+  id integer
+}
+
+Table orders {
+
+}

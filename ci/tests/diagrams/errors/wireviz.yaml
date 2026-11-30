@@ -1,0 +1,11 @@
+connectors:
+  X1:
+    pincount: 2
+cables:
+  W1:
+    wirecount: 2
+connections:
+  -
+    - X1: [1,2]
+    - W1: [1,2]
+    - X9: [1,2]
