@@ -1,6 +1,7 @@
 package io.kroki.server.action;
 
 import io.kroki.server.error.BadRequestException;
+import io.kroki.server.error.CompanionException;
 import io.kroki.server.error.DiagramException;
 import io.kroki.server.error.ErrorType;
 import io.kroki.server.error.ServiceUnavailableException;
@@ -92,14 +93,14 @@ public class DelegatorTest {
       .put("error", new JsonObject()
         .put("name", "SyntaxError")
         .put("message", "Parse error on line 3, column 5: unexpected token")
-        .put("stacktrace", "")
+        .put("stacktrace", "SyntaxError: Parse error on line 1, column 5: unexpected token\n    at Worker._convert (file:///usr/local/kroki/src/worker.js:91:15)")
         .put("line", 3)
         .put("column", 5)));
     assertThat(failure).isInstanceOf(DiagramException.class);
     DiagramException diagramException = (DiagramException) failure;
     assertThat(diagramException.getLine()).isEqualTo(3);
     assertThat(diagramException.getColumn()).isEqualTo(5);
-    assertThat(diagramException.getMessage()).isEqualTo("SyntaxError: Parse error on line 3, column 5: unexpected token\n");
+    assertThat(diagramException.getMessage()).isEqualTo("SyntaxError: Parse error on line 3, column 5: unexpected token");
   }
 
   @Test
@@ -113,6 +114,27 @@ public class DelegatorTest {
     assertThat(failure).isInstanceOf(DiagramException.class);
     assertThat(((DiagramException) failure).getLine()).isNull();
     assertThat(((DiagramException) failure).getColumn()).isNull();
+  }
+
+  @Test
+  void should_not_report_a_companion_failure_as_a_diagram_error(Vertx vertx) {
+    Throwable failure = companionError(vertx, 500, new JsonObject()
+      .put("error", new JsonObject()
+        .put("name", "ProtocolError")
+        .put("message", "An error occurred while converting the diagram: Protocol error (Page.captureScreenshot): Unable to capture screenshot")
+        .put("stacktrace", "ProtocolError: Protocol error (Page.captureScreenshot): Unable to capture screenshot\n    at CallbackRegistry.js:102:14")));
+    assertThat(failure).isInstanceOf(CompanionException.class);
+    assertThat(failure.getMessage()).isEqualTo("ProtocolError: An error occurred while converting the diagram: Protocol error (Page.captureScreenshot): Unable to capture screenshot");
+    assertThat(((CompanionException) failure).getStatusCode()).isEqualTo(500);
+    assertThat(((CompanionException) failure).getType()).isEqualTo(ErrorType.INTERNAL);
+  }
+
+  @Test
+  void should_report_a_companion_gateway_timeout(Vertx vertx) {
+    Throwable failure = companionError(vertx, 504, new JsonObject().put("error", "The conversion took too long"));
+    assertThat(failure).isInstanceOf(CompanionException.class);
+    assertThat(((CompanionException) failure).getStatusCode()).isEqualTo(504);
+    assertThat(((CompanionException) failure).getType()).isEqualTo(ErrorType.TIMEOUT);
   }
 
   @Test

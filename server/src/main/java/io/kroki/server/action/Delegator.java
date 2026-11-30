@@ -1,6 +1,7 @@
 package io.kroki.server.action;
 
 import io.kroki.server.error.BadRequestException;
+import io.kroki.server.error.CompanionException;
 import io.kroki.server.error.DiagramException;
 import io.kroki.server.error.ErrorType;
 import io.kroki.server.error.ServiceUnavailableException;
@@ -98,8 +99,8 @@ public class Delegator {
               } else if (error instanceof JsonObject) {
                 String errorName = ((JsonObject) error).getString("name", "Error");
                 String message = ((JsonObject) error).getString("message", "Unexpected error");
-                String stackTrace = ((JsonObject) error).getString("stacktrace", "");
-                errorMessage = errorName + ": " + message + "\n" + stackTrace;
+                // the stack trace of the companion is logged above, it does not help the client to fix the diagram
+                errorMessage = errorName + ": " + message;
                 // location of the error in the diagram source, if the companion reports it
                 line = getPositiveInteger((JsonObject) error, "line");
                 column = line == null ? null : getPositiveInteger((JsonObject) error, "column");
@@ -112,6 +113,10 @@ public class Delegator {
               }
               if (statusCode == 503) {
                 return Future.failedFuture(new ServiceUnavailableException(errorMessage));
+              }
+              if (statusCode >= 500) {
+                // the companion failed, the diagram is not (known to be) invalid: do not report a diagram error
+                return Future.failedFuture(new CompanionException(errorMessage, statusCode, statusCode == 504 ? ErrorType.TIMEOUT : ErrorType.INTERNAL));
               }
               return Future.failedFuture(new DiagramException(errorMessage, errorMessage, line, column, statusCode, null));
             } else {

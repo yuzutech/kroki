@@ -137,6 +137,15 @@ public class ErrorHandler implements io.vertx.ext.web.handler.ErrorHandler {
       } else {
         errorType = ErrorType.INVALID_REQUEST;
       }
+    } else if (failure instanceof CompanionException companionException) {
+      errorCode = companionException.getStatusCode();
+      errorMessage = failure.getMessage();
+      statusMessage = switch (errorCode) {
+        case 502 -> "Bad Gateway";
+        case 504 -> "Gateway Timeout";
+        default -> "Internal Server Error";
+      };
+      errorType = companionException.getType();
     } else if (failure instanceof ServiceUnavailableException) {
       errorCode = 503;
       errorMessage = failure.getMessage();
