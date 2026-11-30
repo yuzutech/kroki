@@ -11,6 +11,10 @@ versioned entry and uses it as the GitHub release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Graphviz: JSON error responses include the `line` of a syntax error in the diagram source ([#2312](https://github.com/yuzutech/kroki/pull/2312))
+
 ### Changed
 
 - A conversion that times out now returns a `504` status (instead of `500`) with a message that tells the client to simplify the diagram or retry, instead of `Internal Server Error` ([#2310](https://github.com/yuzutech/kroki/pull/2310))
@@ -25,6 +29,7 @@ versioned entry and uses it as the GitHub release notes.
 
 ### Fixed
 
+- Graphviz: error messages no longer include the partial image (binary data for a PNG) written by `dot` before it failed ([#2312](https://github.com/yuzutech/kroki/pull/2312))
 - A diagram sent in a POST request with `Content-Type: application/x-www-form-urlencoded` (the default of `curl -d`) is no longer rejected with a `400` or `500` `Internal Server Error` when it is longer than 8192 bytes or contains a `%` that is not an escape sequence (a Mermaid `%%` comment, for instance) ([#2310](https://github.com/yuzutech/kroki/pull/2310))
 - When a diagram binary exits before reading the whole diagram source, the error of the binary is now returned instead of a `500` `Internal Server Error` (`Broken pipe`) ([#2310](https://github.com/yuzutech/kroki/pull/2310))
 
