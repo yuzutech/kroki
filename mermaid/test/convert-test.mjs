@@ -8,6 +8,7 @@ import puppeteer from 'puppeteer'
 import pngjs from 'pngjs'
 import { Worker } from '../src/worker.js'
 import Task from '../src/task.js'
+import { locateError } from '../src/error-location.js'
 import { deepEqual, fail } from 'node:assert'
 
 const PNG = pngjs.PNG
@@ -145,6 +146,33 @@ ${source}`))
         await browser.close()
       }
     })
+  })
+
+  it('should locate a syntax error after a comment line on the line of the diagram source', async function () {
+    // Mermaid removes comment lines before parsing and reports the line of the remaining code:
+    // locateError() translates it into a line of the diagram source.
+    // If this test fails after an update of Mermaid, Mermaid most likely reports the line of the diagram source itself
+    // (https://github.com/mermaid-js/mermaid/issues/8537): remove the translation from src/error-location.js
+    // and only keep the extraction of the line, otherwise the line is shifted twice.
+    const source = `sequenceDiagram
+%% first comment
+%% second comment
+  Alice->>Bob: Hello
+  Alice-Bob: invalid arrow
+  Bob->>Alice: Hi`
+    const browser = await getBrowser()
+    try {
+      await new Worker(browser).convert(new Task(source, false))
+      fail('Should throw a SyntaxError exception')
+    } catch (err) {
+      deepEqual(err.name, 'SyntaxError')
+      deepEqual(/Parse error on line (\d+)/.exec(err.message)?.[1], '3', `Mermaid is expected to report the line of the code without the comment lines, got: ${err.message}`)
+      const location = locateError(source, err.message)
+      deepEqual(location?.line, 5)
+      deepEqual(location.message.includes('Parse error on line 5'), true, location.message)
+    } finally {
+      await browser.close()
+    }
   })
 
   it('should throw MaxTextSizeError when the source exceeds maxTextSize', async function () {
