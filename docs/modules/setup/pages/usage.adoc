@@ -188,7 +188,7 @@ With `Accept: application/json`, the body describes the error:
 `message`:: The error message.
 For a `diagram-error`, the message of the diagram library.
 `line`, `column`:: Where the diagram library reports the error in the diagram source (1-based), when known.
-Currently, PlantUML, Structurizr and Graphviz report a line, Mermaid reports a line and sometimes a column.
+Currently, PlantUML, Structurizr and Graphviz report a line, Mermaid and Pikchr report a line and, most of the time, a column.
 When the error has a `line`, the PlantUML message doesn't repeat it.
 
 Clients must handle responses without the `type`, `line` and `column` fields (older servers, proxies), and `type` values they don't know.

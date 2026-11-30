@@ -207,7 +207,7 @@ public class Server extends AbstractVerticle {
     registry.register(new Bpmn(vertx, config, delegator), "bpmn");
     registry.register(new Bytefield(vertx, config, commander), "bytefield");
     registry.register(new Excalidraw(vertx, config, delegator), "excalidraw");
-    registry.register(new Pikchr(vertx, config, commander), "pikchr");
+    registry.register(new Pikchr(vertx, config), "pikchr");
     registry.register(new Structurizr(vertx, config), "structurizr");
     registry.register(new Diagramsnet(vertx, config, delegator), "diagramsnet");
     registry.register(new D2(vertx, config), "d2");
