@@ -6,18 +6,21 @@
 # renovate: datasource=github-tags depName=yuzutech/blockdiag extractVersion=^v(?<version>.+)$
 ARG VERSION=3.4.3
 
+# The sources to compile. The yuzutech/blockdiag repository replaces this stage with its own checkout
+# (--build-context source=.) to check that the binary still builds before a version is released.
+FROM scratch AS source
+ARG VERSION
+ADD https://github.com/yuzutech/blockdiag.git#v${VERSION} /
+
 # The binary bundles Python and its libraries, and runs on any glibc at least as recent as Debian bookworm's
 FROM python:3.15-slim-bookworm AS build
-ARG VERSION
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -qq --no-install-recommends --yes \
-    ca-certificates \
-    curl \
     gcc \
     libc6-dev \
     patchelf > /dev/null && \
     apt-get clean && apt-get autoremove -qq > /dev/null
 WORKDIR /build
-RUN curl -fsSL "https://github.com/yuzutech/blockdiag/archive/refs/tags/v${VERSION}.tar.gz" | tar -xz --strip-components=1
+COPY --from=source / .
 RUN pip install --no-cache-dir nuitka docutils ".[pdf]" seqdiag nwdiag actdiag
 RUN python3 -m nuitka --nofollow-import-to=*.tests \
       --nofollow-import-to=reportlab.graphics.testshapes \
