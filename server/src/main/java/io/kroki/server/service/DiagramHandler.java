@@ -1,5 +1,7 @@
 package io.kroki.server.service;
 
+import com.fasterxml.jackson.core.JsonLocation;
+import com.fasterxml.jackson.core.JsonParseException;
 import io.kroki.server.error.*;
 import io.kroki.server.format.ContentType;
 import io.kroki.server.format.FileFormat;
@@ -86,13 +88,17 @@ public class DiagramHandler {
             routingContext.fail(new BadRequestException("Request body must not be empty."));
             return;
           }
-          jsonBody = new JsonObject(bodyAsString);
+          jsonBody = parseJsonBody(bodyAsString);
           diagramSource = jsonBody.getString("diagram_source");
           if (diagramSource == null || diagramSource.trim().isEmpty()) {
             routingContext.fail(new BadRequestException("Field diagram_source must not be empty."));
             return;
           }
           fileFormat = getOutputFileFormatFromJsonRequest(serviceName, routingContext, jsonBody);
+        } else if (contentType != null && contentType.value() != null && contentType.value().startsWith("multipart/")) {
+          // the body handler does not expose the raw body of a multipart request
+          routingContext.fail(new BadRequestException("A " + contentType.value() + " request body is not supported. Send the diagram source as plain text (Content-Type: text/plain) or as JSON (Content-Type: application/json)."));
+          return;
         } else {
           // assumes that the Content-Type is "plain/text" (default)
           jsonBody = new JsonObject();
@@ -106,13 +112,42 @@ public class DiagramHandler {
         HttpServerRequest request = routingContext.request();
         MultiMap headers = request.headers();
         MultiMap params = request.params();
-        JsonObject diagramOptions = jsonBody.getJsonObject("diagram_options", new JsonObject());
+        JsonObject diagramOptions = getDiagramOptions(jsonBody);
         JsonObject options = getOptions(diagramOptions, headers, params);
         convert(routingContext, diagramSource, serviceName, fileFormat, options);
-      } catch (UnsupportedFormatException | UnsupportedMimeTypeException | UndefinedOutputFormatException e) {
+      } catch (BadRequestException e) {
         routingContext.fail(e);
       }
     };
+  }
+
+  /**
+   * Parses the body of a JSON request.
+   *
+   * @throws BadRequestException if the body is not a JSON object, the message tells the client where the JSON is invalid
+   */
+  static JsonObject parseJsonBody(String body) {
+    try {
+      return new JsonObject(body);
+    } catch (io.vertx.core.json.DecodeException e) {
+      String message = "The request body is not a valid JSON object.";
+      if (e.getCause() instanceof JsonParseException parseException) {
+        message = "The request body is not a valid JSON object: " + parseException.getOriginalMessage();
+        JsonLocation location = parseException.getLocation();
+        if (location != null && location.getLineNr() > 0) {
+          message += " (line: " + location.getLineNr() + ", column: " + location.getColumnNr() + ")";
+        }
+      }
+      throw new BadRequestException(message, e, ErrorType.INVALID_REQUEST);
+    }
+  }
+
+  static JsonObject getDiagramOptions(JsonObject jsonBody) {
+    try {
+      return jsonBody.getJsonObject("diagram_options", new JsonObject());
+    } catch (ClassCastException e) {
+      throw new BadRequestException("Field diagram_options must be a JSON object.", e, ErrorType.INVALID_REQUEST);
+    }
   }
 
   private FileFormat getOutputFileFormatFromTextRequest(String serviceName, RoutingContext routingContext) {

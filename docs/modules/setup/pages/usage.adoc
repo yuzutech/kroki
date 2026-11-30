@@ -183,7 +183,7 @@ With `Accept: application/json`, the body describes the error:
 `uri-too-long`::: the request URI is too long, send the diagram in a POST request instead
 `diagram-error`::: the diagram library rejected the diagram source
 `service-unavailable`::: a companion service required to render the diagram is unavailable
-`timeout`::: the conversion took too long
+`timeout`::: the conversion took too long (status `504`, or `408` when a companion service aborts the conversion itself)
 `internal`::: unexpected error
 `message`:: The error message.
 For a `diagram-error`, the message of the diagram library.

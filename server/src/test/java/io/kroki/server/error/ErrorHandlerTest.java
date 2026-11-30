@@ -16,6 +16,7 @@ import org.mockito.Mockito;
 import java.io.InterruptedIOException;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.TimeoutException;
 
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
@@ -150,11 +151,39 @@ public class ErrorHandlerTest {
   }
 
   @Test
-  void should_return_timeout_error_json() {
+  void should_return_timeout_error_json_when_a_command_is_killed() {
     HttpServerResponse httpServerResponse = handleJson(new InterruptedIOException("Process was forcibly killed (not responding after 5s seconds)"));
 
-    Mockito.verify(httpServerResponse).setStatusCode(500);
-    Mockito.verify(httpServerResponse).end("{\"error\":{\"code\":500,\"type\":\"timeout\",\"message\":\"Internal Server Error\"}}");
+    Mockito.verify(httpServerResponse).setStatusMessage("Gateway Timeout");
+    Mockito.verify(httpServerResponse).setStatusCode(504);
+    Mockito.verify(httpServerResponse).end("{\"error\":{\"code\":504,\"type\":\"timeout\",\"message\":\"The diagram conversion timed out. The diagram may be too large or too complex, or the server is busy: simplify the diagram or retry later.\"}}");
+  }
+
+  @Test
+  void should_return_timeout_error_json_when_a_companion_does_not_respond() {
+    // the message of the exception names the internal host of the companion, it must not be sent to the client
+    HttpServerResponse httpServerResponse = handleJson(new TimeoutException("The timeout period of 30000ms has been exceeded while executing POST /mermaid/png for server mermaid:8002"));
+
+    Mockito.verify(httpServerResponse).setStatusCode(504);
+    Mockito.verify(httpServerResponse).end("{\"error\":{\"code\":504,\"type\":\"timeout\",\"message\":\"The diagram conversion timed out. The diagram may be too large or too complex, or the server is busy: simplify the diagram or retry later.\"}}");
+  }
+
+  @Test
+  void should_return_the_status_message_when_a_request_is_rejected_without_a_cause() {
+    Vertx vertx = Vertx.vertx();
+    RoutingContext routingContext = mock(RoutingContext.class);
+    HttpServerResponse httpServerResponse = jsonServerResponse();
+    HttpServerRequest httpServerRequest = mockHttpServerRequest();
+
+    when(routingContext.statusCode()).thenReturn(417);
+    when(routingContext.response()).thenReturn(httpServerResponse);
+    when(routingContext.request()).thenReturn(httpServerRequest);
+    when(httpServerRequest.method()).thenReturn(HttpMethod.POST);
+    new ErrorHandler(vertx, true).handle(routingContext);
+
+    Mockito.verify(httpServerResponse).setStatusMessage("Expectation Failed");
+    Mockito.verify(httpServerResponse).setStatusCode(417);
+    Mockito.verify(httpServerResponse).end("{\"error\":{\"code\":417,\"type\":\"invalid-request\",\"message\":\"Expectation Failed\"}}");
   }
 
   @Test
