@@ -94,8 +94,8 @@ POST /graphviz/svg
 
 == Options
 
-Some diagram libraries relies on options declared outside the diagram definition. +
-To do pass options to the underlying diagram library, you can declare them as query parameters, as attributes in the JSON body or as HTTP headers.
+Some diagram libraries rely on options declared outside the diagram definition. +
+To pass options to the underlying diagram library, you can declare them as query parameters, as attributes in the JSON body or as HTTP headers.
 
 === Query parameters
 

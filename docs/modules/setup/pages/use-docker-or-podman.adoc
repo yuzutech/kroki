@@ -8,7 +8,7 @@ This page covers how to install and run Kroki locally using the prebuilt Kroki c
 TIP: To get started fast and convert plain text diagrams to images with Kroki,
 you need only to install the gateway server.
 
-We recommend installing and running Kroki locally using containers with either *Docker* or *Podman*, especially if you don't want to manually install diagrams libraries.
+We recommend installing and running Kroki locally using containers with either *Docker* or *Podman*, especially if you don't want to manually install diagram libraries.
 
 On this page, you'll learn:
 

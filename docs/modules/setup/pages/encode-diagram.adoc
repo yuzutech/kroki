@@ -59,7 +59,7 @@ new TextEncoder('utf-8').encode(diagramSource)
 ----
 
 Unfortunately `TextEncoder` is not yet available on {uri-mdn-textencoder-browser-compat}[all browsers].
-To workaround this issue, we can define a function to encode our diagram:
+To work around this issue, we can define a function to encode our diagram:
 
 [source,javascript]
 ----
