@@ -33,21 +33,21 @@ Use either xref:#docker-podman[Docker or Podman] as the easiest and fastest meth
 Start the mandatory <<#yuzutech-kroki,`yuzutech/kroki`>> container only to use a large number of diagram libraries immediately including PlantUML, GraphViz and more.
 Depending on your diagram needs, this may be enough.
 
-For the lists of diagram libraries pre-installed in each container see the <<kroki-container-images,Kroki container images>> section on this page.
+For a list of the diagram libraries preinstalled in each container see the <<kroki-container-images,Kroki container images>> section on this page.
 
 NOTE: All the companion containers are _optional_.
 Only the <<yuzutech-kroki,yuzutech-kroki>> container is mandatory.
 
 [#docker-podman]
 == Docker or Podman
-We recommend installing Kroki using containers with either Docker or Podman, especially if you don't want to manually install diagrams libraries.
+We recommend installing Kroki using containers with either Docker or Podman, especially if you don't want to manually install diagram libraries.
 
 Read more about choosing between Docker or Podman on the xref:about-docker-podman.adoc[] page.
 
-Find how to install Kroki using Docker or Podman on the xref:use-docker-or-podman.adoc[] page.
+Learn how to install Kroki using Docker or Podman on the xref:use-docker-or-podman.adoc[] page.
 
 == Kubernetes
-Find how to make a Kubernetes installation on the xref:use-kubernetes.adoc[] page.
+Learn how to make a Kubernetes installation on the xref:use-kubernetes.adoc[] page.
 
 == Hosting Providers
 If you don't want to manage the infrastructure yourself, the following third-party providers offer hosted Kroki instances:
@@ -70,7 +70,7 @@ image::https://easypanel.io/img/deploy-on-easypanel-40.svg[Deploy on Easypanel,l
 NOTE: These are third-party/community offerings, not officially operated by the Kroki team.
 
 == Manual installation
-You can also make a customized manual installation that suits your needs.
+You can also perform a customized manual installation that suits your needs.
 
 To do this, you will need to manually install the Kroki gateway server as a _standalone executable jar_, install each diagram library that you want to use, then run the gateway server jar file.
 
@@ -151,7 +151,7 @@ In other words, the following endpoints will be available:
 If you want to use additional diagram libraries (such as _BPMN_, _Excalidraw_ or _Mermaid_), then you will also need to start their companion containers:
 
 == Companion containers
-These optional companion containers provide additional diagrams and require the gateway server
+These optional companion containers provide additional diagram types and require the gateway server.
 
 // * <<yuzutech-kroki-bpmn,Kroki bpmn>>
 // * <<yuzutech-kroki-excalidraw,Kroki excalidraw>>

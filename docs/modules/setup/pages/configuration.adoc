@@ -43,7 +43,7 @@ We are deprecating this option because it conflicts with Kubernetes and Docker b
 For reference, {url-k8s-environment-variables}[Kubernetes will automatically set the environment variable] `\{SERVICE_NAME}_PORT` to `tcp://1.2.3.4:8000`.
 As you might have guessed, if you use `KROKI` as a service name, there's going to be a problem!
 In fact, Kroki expects the value of `KROKI_PORT` to be an integer value. +
-To workaround this issue, until `KROKI_PORT` is removed, you can explicitly define the environment variable `KROKI_PORT=8000`.
+To work around this issue, until `KROKI_PORT` is removed, you can explicitly define the environment variable `KROKI_PORT=8000`.
 
 If you were using a custom port (for instance, `KROKI_PORT=1234`), you can replace it by `KROKI_LISTEN=0.0.0.0:1234` (which is strictly equivalent). +
 If you want to bind to IPv4 and IPv6, you can use `KROKI_LISTEN=:1234` or the longer form `KROKI_LISTEN=[::]:1234`.
@@ -57,7 +57,7 @@ Kroki provides security levels that restrict access to files on the file system 
 Each level includes the restrictions enabled in the prior security level:
 
 - `UNSAFE`: disables any security features.
-- `SAFE`: Assume the diagram libraries secure mode request sanitization is sufficient.
+- `SAFE`:   assumes the diagram libraries' secure-mode request sanitization is sufficient.
 - `SECURE`: prevents attempts to read files from the file system or from the network.
 
 By default, Kroki is running in `SECURE` mode.
@@ -200,7 +200,7 @@ KROKI_CONTENT_SECURITY_POLICY="default-src 'none'; style-src 'unsafe-inline'; im
 Kroki depends on external binaries to generate images.
 By default, Kroki will locate these binaries in the `PATH` environment variable.
 
-In case you've installed a diagram library in a way where the executable is not in the `PATH`,
+If you have installed a diagram library whose executable is not in the `PATH`,
 you can override its location manually using an environment variable or a Java system property:
 
 `KROKI_BYTEFIELD_BIN_PATH`:: Path to the `bytefield-svg` binary (defaults: `/usr/bin/bytefield`)
@@ -497,12 +497,12 @@ If `KROKI_ENABLE_COMPANION_DISCOVERY` is set without a token, Kroki logs a warni
 `KROKI_ENABLE_COMPANION_DISCOVERY`:: Enables the `/services` registration API. Defaults to `false`. Has no effect while `KROKI_SAFE_MODE` is `SECURE`.
 `KROKI_COMPANION_REGISTRATION_TOKEN`:: Bearer token required on every `/services` request. Optional, but strongly recommended.
 `KROKI_COMPANION_HEARTBEAT_TTL_MS`:: How long a companion may go without a heartbeat before being evicted. Defaults to `90000` (90 seconds).
-`KROKI_COMPANION_HEARTBEAT_SWEEP_INTERVAL_MS`:: How often expired registrations are checked for. Defaults to a third of `KROKI_COMPANION_HEARTBEAT_TTL_MS`, with a floor of `5000`.
+`KROKI_COMPANION_HEARTBEAT_SWEEP_INTERVAL_MS`:: How often the server checks for expired registrations. Defaults to a third of `KROKI_COMPANION_HEARTBEAT_TTL_MS`, with a floor of `5000`.
 `KROKI_COMPANION_BLOCKED_HOSTS`:: Comma-separated list of additional hostnames to reject as a companion's `host`, on top of the built-in denylist (loopback, link-local, private addresses, and known cloud metadata hostnames).
 
 == Max URI length
 
-Some diagrams, like Excalidraw, have verbose textual descriptions that will produce long URI.
+Some diagrams, like Excalidraw, have verbose textual descriptions that produce long URIs.
 If the URI requested by the client is longer than the server is willing to interpret, the server will return a 414 (Request-URI Too Long) response status code.
 The https://netty.io/4.0/api/io/netty/handler/codec/http/HttpRequestDecoder.html#HttpRequestDecoder--[default max URI length] in Vert.x is 4096.
 You can update this default value by setting `KROKI_MAX_URI_LENGTH` environment variable.
@@ -513,15 +513,15 @@ We recommend to use a maximum length that's not greater than 8192 and not greate
 
 == Max header size
 
-KROKI_MAX_HEADER_SIZE:: The maximum length of all headers. If the sum of the length of each header exceeds this value, 431 (Request Header Fields Too Large) response status code is sent. Defaults to 8192.
+KROKI_MAX_HEADER_SIZE:: The maximum combined length of all headers. If the sum of the length of each header exceeds this value, 431 (Request Header Fields Too Large) response status code is sent. Defaults to 8192.
 
 == Max body size
 
-KROKI_MAX_BODY_SIZE:: The maximum size of the http body. If the size of the body exceeds this value, 413 (Content Too Large) response status code is sent. Defaults to `1mb`.
+KROKI_MAX_BODY_SIZE:: The maximum size of the HTTP request body. If the size of the body exceeds this value, 413 (Content Too Large) response status code is sent. Defaults to `1mb`.
 
 NOTE: These variables are only available on the diagrams.net, excalidraw and mermaid containers.
 
-KROKI_BODY_LIMIT:: The maximum size, in bytes, of the http body accepted by the main Kroki server. If the size of the body exceeds this value, 413 (Content Too Large) response status code is sent. Defaults to `10485760` (10 MB).
+KROKI_BODY_LIMIT:: The maximum size, in bytes, of the HTTP body accepted by the main Kroki server. If the size of the body exceeds this value, 413 (Content Too Large) response status code is sent. Defaults to `10485760` (10 MB).
 
 == Excalidraw static assets
 
@@ -529,7 +529,7 @@ By default, Excalidraw loads assets from a public CDN (https://unpkg.com).
 
 It's possible to change this behavior by setting the `KROKI_EXCALIDRAW_ASSET_PATH` environment variable, which is empty by default.
 
-More information about Excalidraw' static assets can be found here: https://docs.excalidraw.com/docs/@excalidraw/excalidraw/installation
+More information about Excalidraw's static assets can be found here: https://docs.excalidraw.com/docs/@excalidraw/excalidraw/installation
 
 == Enabling SSL on the server
 
@@ -564,7 +564,7 @@ openssl req -nodes -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 36
 
 The above command will generate two files, `cert.pem` containing the certificate and `key.pem` containing the private key.
 
-You can then write the `KROKI_SSL_CERT` environment variable with the contents of the `cert.pem` file and the `KROKI_SSL_KEY` environment variable with the contents of the `key.pem` to an environment-file:
+You can then write the `KROKI_SSL_CERT` environment variable with the contents of the `cert.pem` file and the `KROKI_SSL_KEY` environment variable with the contents of the `key.pem` to an environment file:
 
 [source,bash]
 ----
@@ -593,8 +593,8 @@ podman run -p8000:8000 -e KROKI_SSL=true --env-file=.env yuzutech/kroki
 
 If SSL is enabled, both `KROKI_SSL_KEY` (or `KROKI_SSL_KEY_PATH`) and `KROKI_SSL_CERT` (or `KROKI_SSL_CERT_PATH`) must be configured.
 
-== Enabling https://opentelemetry.io/[Open Telemetry] tracing 
+== Enabling https://opentelemetry.io/[OpenTelemetry] tracing 
 
-You can configure Open Telemetry tracing with the environment variables.
+You can configure OpenTelemetry tracing with the environment variables.
 
 https://opentelemetry.io/docs/languages/java/configuration/#environment-variables-and-system-properties
