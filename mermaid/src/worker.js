@@ -31,6 +31,24 @@ export class MaxTextSizeError extends Error {
   }
 }
 
+export class ScreenshotError extends Error {
+  /**
+   * @param {Error} err - error thrown by the browser
+   * @param {{width: number, height: number}|null} size - size of the diagram in pixels, when known
+   */
+  constructor(err, size) {
+    // The browser does not say why it failed. On kroki.io, the diagrams that hit this error are
+    // noticeably larger than the others, but it also happens when the browser is short on memory:
+    // name the likely cause without stating it as a fact.
+    const dimensions = size ? ` (${Math.ceil(size.width)}x${Math.ceil(size.height)} pixels)` : ''
+    super(
+      `Unable to capture a screenshot of the diagram${dimensions}. The diagram is probably too large to be converted to a PNG image: try to reduce its size, or use the SVG output format.`,
+      { cause: err }
+    )
+    this.name = 'ScreenshotError'
+  }
+}
+
 // Re-exported for index.js, which maps it to a 503.
 export { QueueFullError }
 
@@ -187,7 +205,7 @@ async function newPage(browser) {
  * @param {string} svg
  * @returns {Promise<Buffer>}
  */
-async function toPNG(page, svg) {
+export async function toPNG(page, svg) {
   await page.setContent(`<!DOCTYPE html>  
 <html>
 <head>  
@@ -199,10 +217,30 @@ ${svg}
 </body>
 </html>`)
   const container = await page.$('#container')
-  return Buffer.from(
-    await container.screenshot({
-      type: 'png',
-      omitBackground: true
-    })
-  )
+  try {
+    return Buffer.from(
+      await container.screenshot({
+        type: 'png',
+        omitBackground: true
+      })
+    )
+  } catch (err) {
+    if (err?.message?.includes('Unable to capture screenshot')) {
+      throw new ScreenshotError(err, await getSize(container))
+    }
+    throw err
+  }
+}
+
+/**
+ * @param {ElementHandle} element
+ * @returns {Promise<{width: number, height: number}|null>} the size of the element, or null if the browser does not answer
+ */
+async function getSize(element) {
+  try {
+    const box = await element.boundingBox()
+    return box ? { width: box.width, height: box.height } : null
+  } catch (_err) {
+    return null
+  }
 }

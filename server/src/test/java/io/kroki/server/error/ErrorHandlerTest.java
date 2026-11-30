@@ -135,6 +135,15 @@ public class ErrorHandlerTest {
   }
 
   @Test
+  void should_return_companion_error_json() {
+    HttpServerResponse httpServerResponse = handleJson(new CompanionException("ProtocolError: Unable to capture screenshot", 500, ErrorType.INTERNAL));
+
+    Mockito.verify(httpServerResponse).setStatusMessage("Internal Server Error");
+    Mockito.verify(httpServerResponse).setStatusCode(500);
+    Mockito.verify(httpServerResponse).end("{\"error\":{\"code\":500,\"type\":\"internal\",\"message\":\"ProtocolError: Unable to capture screenshot\"}}");
+  }
+
+  @Test
   void should_return_decode_error_json() {
     HttpServerResponse httpServerResponse = handleJson(new BadRequestException("Unable to decode the source.", new DecodeException("Unable to decode the source."), ErrorType.DECODE));
 

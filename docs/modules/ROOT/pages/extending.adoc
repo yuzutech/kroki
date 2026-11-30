@@ -85,7 +85,11 @@ When the diagram library reports where the error is, add the `line` (and `column
 }
 ----
 
-The gateway reports a `408` response as a `timeout` error and a `503` response as a `service-unavailable` error.
+The gateway returns `name` and `message` to the client, as `name: message`.
+If the object has a `stacktrace`, it is logged by the gateway but not returned to the client.
+
+The gateway reports a `408` or `504` response as a `timeout` error and a `503` response as a `service-unavailable` error.
+Any other `5xx` response is reported as an `internal` error, not as a diagram error: use it when the conversion fails for a reason that is not the diagram source.
 
 === Timeouts and concurrency
 

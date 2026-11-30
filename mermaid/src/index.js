@@ -3,7 +3,14 @@ import { logger } from './logger.js'
 
 import http from 'node:http'
 import micro from 'micro'
-import { MaxTextSizeError, QueueFullError, SyntaxError, TimeoutError, Worker } from './worker.js'
+import {
+  MaxTextSizeError,
+  QueueFullError,
+  ScreenshotError,
+  SyntaxError,
+  TimeoutError,
+  Worker
+} from './worker.js'
 import Task from './task.js'
 import { locateError } from './error-location.js'
 import { closeOnShutdown } from './browser-instance.js'
@@ -61,6 +68,16 @@ import { closeOnShutdown } from './browser-instance.js'
               })
             } else if (err instanceof MaxTextSizeError) {
               return micro.send(res, 400, {
+                error: {
+                  message: err.message,
+                  name: err.name,
+                  stacktrace: err.stack
+                }
+              })
+            } else if (err instanceof ScreenshotError) {
+              // not a 4xx: the cause named in the message is likely, not certain
+              logger.warn({ err }, 'Unable to capture a screenshot')
+              return micro.send(res, 500, {
                 error: {
                   message: err.message,
                   name: err.name,
