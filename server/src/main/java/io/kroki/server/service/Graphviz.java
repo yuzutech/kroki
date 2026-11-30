@@ -1,9 +1,11 @@
 package io.kroki.server.service;
 
+import io.kroki.server.action.CommandStatusHandler;
 import io.kroki.server.action.Commander;
 import io.kroki.server.decode.DiagramSource;
 import io.kroki.server.decode.SourceDecoder;
 import io.kroki.server.error.DecodeException;
+import io.kroki.server.error.DiagramException;
 import io.kroki.server.format.FileFormat;
 import io.kroki.server.option.DiagramOption;
 import io.vertx.core.Future;
@@ -12,9 +14,12 @@ import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class Graphviz implements DiagramService {
 
@@ -34,7 +39,40 @@ public class Graphviz implements DiagramService {
   private final SourceDecoder sourceDecoder;
   private final Commander commander;
 
-  public Graphviz(Vertx vertx, JsonObject config, Commander commander) {
+  // dot reads the diagram source from stdin, "line N" is a line of the diagram source.
+  // An error in an HTML-like label ("Error: syntax error in line 1 ... in label of node a") is not matched on purpose:
+  // the line is relative to the label, not to the diagram source.
+  private static final Pattern SYNTAX_ERROR_LINE_RX = Pattern.compile("<stdin>: syntax error in line (\\d+)");
+
+  /**
+   * Reports the error written by dot on stderr, and the line of the diagram source when dot names it.
+   * <p>
+   * When dot fails after it started to write the image (for instance, on an invalid HTML-like label),
+   * stdout contains a partial image (binary data for a PNG) which must not be part of the error message.
+   */
+  static final CommandStatusHandler COMMAND_STATUS_HANDLER = new CommandStatusHandler() {
+    @Override
+    public byte[] handle(int exitValue, byte[] stdout, byte[] stderr) {
+      if (exitValue == 0) {
+        return stdout;
+      }
+      String errorMessage = new String(stderr, StandardCharsets.UTF_8).trim();
+      if (errorMessage.isEmpty()) {
+        // killed (out of memory...) or crashed
+        throw new DiagramException("Graphviz failed without an error message (exit code " + exitValue + ")");
+      }
+      String message = errorMessage + " (exit code " + exitValue + ")";
+      Matcher matcher = SYNTAX_ERROR_LINE_RX.matcher(errorMessage);
+      Integer line = matcher.find() ? Integer.valueOf(matcher.group(1)) : null;
+      throw new DiagramException(message, message, line, null, -1, null);
+    }
+  };
+
+  public Graphviz(Vertx vertx, JsonObject config) {
+    this(vertx, config, new Commander(config, COMMAND_STATUS_HANDLER));
+  }
+
+  Graphviz(Vertx vertx, JsonObject config, Commander commander) {
     this.vertx = vertx;
     this.binPath = config.getString("KROKI_DOT_BIN_PATH", "dot");
     this.sourceDecoder = new SourceDecoder() {
