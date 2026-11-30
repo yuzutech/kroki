@@ -129,4 +129,46 @@ class CommandErrorOutputTest {
       .isInstanceOf(DiagramException.class)
       .hasMessage("Content is not allowed in prolog. (exit code 1)");
   }
+
+  @Test
+  void should_report_a_structured_error_as_is() {
+    CommandStatusHandler handler = new CommandStatusHandler() {
+    };
+    String stderr = "{\"error\":{\"message\":\"Parse error at line 2 column 20, expected \\\"]\\\" but got end of file\",\"line\":2,\"column\":20}}\n";
+    assertThatThrownBy(() -> handler.handle(1, new byte[0], stderr.getBytes()))
+      .isInstanceOfSatisfying(DiagramException.class, e -> {
+        assertThat(e).hasMessage("Parse error at line 2 column 20, expected \"]\" but got end of file");
+        assertThat(e.getReason()).isEqualTo("Parse error at line 2 column 20, expected \"]\" but got end of file");
+        assertThat(e.getLine()).isEqualTo(2);
+        assertThat(e.getColumn()).isEqualTo(20);
+      });
+  }
+
+  @Test
+  void should_report_a_structured_error_without_location() {
+    DiagramException e = CommandStatusHandler.parseStructuredError("{\"error\":{\"message\":\"Table b does not exist\"}}");
+    assertThat(e).hasMessage("Table b does not exist");
+    assertThat(e.getLine()).isNull();
+    assertThat(e.getColumn()).isNull();
+  }
+
+  @Test
+  void should_ignore_an_invalid_location_in_a_structured_error() {
+    DiagramException e = CommandStatusHandler.parseStructuredError("{\"error\":{\"message\":\"Syntax error\",\"line\":0,\"column\":3}}");
+    assertThat(e).hasMessage("Syntax error");
+    assertThat(e.getLine()).isNull();
+    // a column without a line is not a location
+    assertThat(e.getColumn()).isNull();
+  }
+
+  @Test
+  void should_not_read_an_output_that_is_not_a_structured_error() {
+    assertThat(CommandStatusHandler.parseStructuredError("Error: <stdin>: syntax error in line 3 near '->'")).isNull();
+    assertThat(CommandStatusHandler.parseStructuredError("{ signal: [")).isNull();
+    assertThat(CommandStatusHandler.parseStructuredError("{\"error\":\"Syntax error\"}")).isNull();
+    assertThat(CommandStatusHandler.parseStructuredError("{\"error\":{\"message\":\"\"}}")).isNull();
+    assertThat(CommandStatusHandler.parseStructuredError("{\"message\":\"Syntax error\"}")).isNull();
+    // the command printed something else along with the object
+    assertThat(CommandStatusHandler.parseStructuredError("Warning: deprecated\n{\"error\":{\"message\":\"Syntax error\"}}")).isNull();
+  }
 }
