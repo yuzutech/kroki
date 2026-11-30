@@ -105,6 +105,7 @@ The {uri-docker-kroki-image}[yuzutech/kroki] image contains the gateway server, 
 * {uri-packetdiag}[PacketDiag]
 * https://github.com/drhsqlite/pikchr[Pikchr]
 * https://github.com/plantuml/plantuml[PlantUML] including https://github.com/RicardoNiepel/C4-PlantUML[C4 model]
+* https://predictygraph.github.io[predictygraph]
 * {uri-rackdiag}[RackDiag]
 * {uri-seqdiag}[SeqDiag]
 * https://github.com/structurizr/dsl[Structurizr]
@@ -136,6 +137,8 @@ In other words, the following endpoints will be available:
 /packetdiag
 /pikchr
 /plantuml
+/pdg
+/predictygraph
 /rackdiag
 /seqdiag
 /structurizr

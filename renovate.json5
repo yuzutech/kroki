@@ -311,6 +311,15 @@
       ],
       groupName: 'DBML',
     },
+    {
+      matchManagers: [
+        'npm',
+      ],
+      matchFileNames: [
+        'predictygraph/package.json',
+      ],
+      groupName: 'predictygraph',
+    },
     // @biomejs/biome, esbuild and postject are identical
     // build tooling duplicated across every diagram-library package.json
     // (mermaid/, bpmn/, wavedrom/, ...). Without this rule each directory's
@@ -375,6 +384,12 @@
         '@softwaretechnik/dbml-renderer',
       ],
       groupName: 'DBML',
+    },
+    {
+      matchPackageNames: [
+        'predictygraph',
+      ],
+      groupName: 'predictygraph',
     },
     // vega and vega-lite are tracked via vega/deno.json (Renovate's "imports"
     // manager, not "npm"), so they're already excluded from the "Node

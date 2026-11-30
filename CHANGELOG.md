@@ -15,6 +15,7 @@ versioned entry and uses it as the GitHub release notes.
 
 - Graphviz: JSON error responses include the `line` of a syntax error in the diagram source ([#2312](https://github.com/yuzutech/kroki/pull/2312))
 - Pikchr: JSON error responses include the `line` and the `column` of the error in the diagram source ([#2313](https://github.com/yuzutech/kroki/pull/2313))
+- Add support for [predictygraph](https://predictygraph.github.io) diagrams (`predictygraph`, alias `pdg`), with `theme`, `dark-theme` and `animate` options
 
 ### Changed
 

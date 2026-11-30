@@ -33,6 +33,8 @@ asciidoc:
     mermaid-version: 12.3.0
     # renovate: datasource=npm depName=nomnoml
     nomnoml-version: 1.7.0
+    # renovate: datasource=npm depName=predictygraph
+    predictygraph-version: 0.5.0
     # renovate: datasource=github-tags depName=yuzutech/blockdiag extractVersion=^v(?<version>.+)$
     nwdiag-version: 3.4.3
     # renovate: datasource=github-tags depName=yuzutech/blockdiag extractVersion=^v(?<version>.+)$

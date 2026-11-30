@@ -62,6 +62,9 @@ const tests = [
   { engine: 'lini', file: 'services.lini', options: {}, outputFormat: ['svg'] },
   { engine: 'lini', file: 'services.lini', options: { theme: 'dark' }, outputFormat: ['svg'] },
   { engine: 'lini', file: 'services.lini', options: { static: 'true' }, outputFormat: ['svg'] },
+  { engine: 'predictygraph', file: 'scheduling.pdg', options: {}, outputFormat: ['svg'] },
+  { engine: 'pdg', file: 'scheduling.pdg', options: { theme: 'nord', 'dark-theme': 'catppuccin-mocha' }, outputFormat: ['svg'] },
+  { engine: 'predictygraph', file: 'scheduling.pdg', options: { animate: 'true' }, outputFormat: ['svg'] },
 ]
 
 const mimeType = {

@@ -64,6 +64,7 @@ target "kroki" {
     nomnoml = "./nomnoml"
     vega = "./vega"
     dbml = "./dbml"
+    predictygraph = "./predictygraph"
     wavedrom = "./wavedrom"
     bytefield = "./bytefield"
     tikz = "./tikz"

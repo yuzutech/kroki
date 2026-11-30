@@ -64,6 +64,10 @@ The `yuzutech/kroki` Docker image contains the following diagrams libraries out-
 |{nomnoml-version}
 //|Binary `/usr/bin/nomnoml`
 
+|https://predictygraph.github.io[predictygraph]
+|{predictygraph-version}
+//|Binary `/usr/bin/predictygraph`
+
 |https://github.com/blockdiag/nwdiag[NwDiag]
 |{nwdiag-version}
 

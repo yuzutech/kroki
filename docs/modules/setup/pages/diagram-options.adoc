@@ -297,6 +297,44 @@ empty string ("")
 |Do not save the diagram's source code in the generated SVG/PNG metadata
 |===
 
+== predictygraph
+
+[cols="1m,1a,2a",opts="header"]
+|===
+|Name
+|Allowable Values
+|Description
+
+|theme
+|_string_
+
+- `catppuccin-frappe`
+- `catppuccin-latte`
+- `catppuccin-macchiato`
+- `catppuccin-mocha`
+- `default`
+- `dracula`
+- `github-light`
+- `gruvbox-dark`
+- `hami`
+- `nord`
+- `solarized-dark`
+- `solarized-light`
+- `trunkline`
+
+|Color theme of the diagram. A `theme=` on the diagram's `graph` line wins.
+
+|dark-theme
+|_string_ +
+same values as `theme`
+|Theme used when the viewer prefers a dark color scheme.
+
+|animate
+|_flag_ +
+empty string ("")
+|Keep the diagram's animations (flowing edges, pulsing borders) instead of rendering the first frame as a still image.
+|===
+
 == Structurizr
 
 [cols="1m,1a,2a",opts="header"]

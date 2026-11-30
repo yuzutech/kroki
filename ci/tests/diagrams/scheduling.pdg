@@ -1,0 +1,21 @@
+graph dir=TB route=ortho
+
+group user "User Submits Workload" {
+  pod "Pod" sub="request: 2GB VRAM"
+}
+group k8s "Kubernetes Scheduling Flow" {
+  ks "kube-scheduler" sub="Filter + Score"
+  hs "hami-scheduler" sub="GPU Scheduling Enhancement"
+}
+group node "On Node" {
+  kubelet "kubelet"
+  hdp "hami-device-plugin"
+  gpu "GPU Hardware" shape=cylinder
+}
+
+pod -> ks
+ks -> hs "Calls Extender"
+hs -> ks "Returns scheduling decision"
+ks -> kubelet "Binds to node"
+kubelet -> hdp "Creates container"
+hdp -> gpu "Partitions VRAM\nMounts device" flow=forward
