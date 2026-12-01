@@ -135,6 +135,7 @@ const diagramLibraryNames = [
   'packetdiag',
   'pikchr',
   'plantuml',
+  'predictygraph',
   'rackdiag',
   'seqdiag',
   'structurizr',
@@ -154,6 +155,7 @@ try {
   addDiagramLibraryPackageVersion('excalidraw', '@excalidraw/excalidraw')
   addDiagramLibraryPackageVersion('mermaid')
   addDiagramLibraryPackageVersion('nomnoml')
+  addDiagramLibraryPackageVersion('predictygraph')
   addDiagramLibraryDenoVersion('vega')
   addDiagramLibraryDenoVersion('vegalite', 'vega-lite', 'vega')
   addDiagramLibraryPackageVersion('wavedrom')
@@ -283,6 +285,7 @@ try {
   await updateServiceGetVersion('Nomnoml.java', diagramLibraryVersions.nomnoml)
   await updateServiceGetVersion('Pikchr.java', diagramLibraryVersions.pikchr)
   await updateServiceGetVersion('Plantuml.java', diagramLibraryVersions.plantuml)
+  await updateServiceGetVersion('Predictygraph.java', diagramLibraryVersions.predictygraph)
   await updateServiceGetVersion('Structurizr.java', diagramLibraryVersions.structurizr)
   await updateServiceGetVersion('Svgbob.java', diagramLibraryVersions.svgbob)
   await updateServiceGetVersion('Symbolator.java', diagramLibraryVersions.symbolator)

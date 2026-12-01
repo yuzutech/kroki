@@ -1,0 +1,30 @@
+{
+  "name": "@kroki/predictygraph",
+  "version": "1.0.0",
+  "description": "A CLI built on top of the predictygraph diagram library.",
+  "type": "module",
+  "bin": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "biome check index.js",
+    "build": "npm run build:bundle && npm run build:blob && cp \"$(command -v node)\" build/app.bin && npm run build:inject",
+    "build:bundle": "esbuild index.js --bundle --platform=node --format=cjs --outfile=build/app.cjs",
+    "build:blob": "node --experimental-sea-config sea-config.json",
+    "build:inject": "chmod u+w build/app.bin && (test \"$(uname)\" != Darwin || codesign --remove-signature build/app.bin) && postject build/app.bin NODE_SEA_BLOB build/sea-prep.blob --sentinel-fuse NODE_SEA_FUSE_'fce680ab2cc467b6e072b8b5df1996b2' --macho-segment-name NODE_SEA && (test \"$(uname)\" != Darwin || codesign --sign - build/app.bin)"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuzutech/kroki.git"
+  },
+  "keywords": [],
+  "author": "Reza Jelveh",
+  "dependencies": {
+    "predictygraph": "0.5.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.6",
+    "esbuild": "0.28.2",
+    "postject": "1.0.0-alpha.6"
+  }
+}

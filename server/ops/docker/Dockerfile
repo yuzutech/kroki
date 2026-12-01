@@ -51,6 +51,17 @@ RUN npm run build:bundle && npm run build:blob
 COPY --from=kroki-node-target /usr/local/bin/node /app/build/app.bin
 RUN npm run build:inject
 
+## predictygraph
+FROM --platform=$BUILDPLATFORM node:24.22-bookworm-slim AS kroki-builder-predictygraph
+
+COPY --from=predictygraph index.js package.json package-lock.json biome.json sea-config.json /app/
+WORKDIR /app
+
+RUN npm install --no-audit --no-fund --no-update-notifier --loglevel=error && npm run lint
+RUN npm run build:bundle && npm run build:blob
+COPY --from=kroki-node-target /usr/local/bin/node /app/build/app.bin
+RUN npm run build:inject
+
 ## Wavedrom
 FROM --platform=$BUILDPLATFORM node:24.22-bookworm-slim AS kroki-builder-wavedrom
 
@@ -255,6 +266,7 @@ COPY --from=graphviz /usr/bin/dot /usr/bin/dot
 COPY --from=kroki-builder-bytefield /app/build/app.bin /usr/bin/bytefield
 COPY --from=kroki-builder-dbml /app/build/app.bin /usr/bin/dbml
 COPY --from=kroki-builder-nomnoml /app/build/app.bin /usr/bin/nomnoml
+COPY --from=kroki-builder-predictygraph /app/build/app.bin /usr/bin/predictygraph
 COPY --from=kroki-builder-static-pikchr /usr/bin/pikchr /usr/bin/pikchr
 COPY --from=kroki-builder-static-svgbob /usr/local/cargo/bin/svgbob_cli /usr/bin/svgbob
 COPY --from=kroki-builder-static-symbolator /usr/bin/symbolator /usr/bin/symbolator
@@ -286,6 +298,7 @@ ENV KROKI_DITAA_BIN_PATH=/usr/bin/ditaa
 ENV KROKI_SYMBOLATOR_BIN_PATH=/usr/bin/symbolator
 ENV KROKI_WIREVIZ_BIN_PATH=/usr/bin/wireviz
 ENV KROKI_LINI_BIN_PATH=/usr/bin/lini
+ENV KROKI_PREDICTYGRAPH_BIN_PATH=/usr/bin/predictygraph
 ENV JAVA_OPTS="-Dlogback.configurationFile=/etc/kroki/logback.xml -Dvertx.logger-delegate-factory-class-name=io.vertx.core.logging.SLF4JLogDelegateFactory"
 
 COPY --chown=kroki:kroki target/kroki-server.jar /usr/local/kroki/kroki-server.jar

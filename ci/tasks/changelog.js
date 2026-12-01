@@ -46,6 +46,7 @@ const DIAGRAM_LIBRARY_NAMES = {
   nomnoml: 'nomnoml',
   pikchr: 'Pikchr',
   plantuml: 'PlantUML',
+  predictygraph: 'predictygraph',
   structurizr: 'Structurizr',
   svgbob: 'Svgbob',
   symbolator: 'Symbolator',
