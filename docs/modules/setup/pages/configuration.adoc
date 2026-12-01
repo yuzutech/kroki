@@ -57,7 +57,7 @@ Kroki provides security levels that restrict access to files on the file system 
 Each level includes the restrictions enabled in the prior security level:
 
 - `UNSAFE`: disables any security features.
-- `SAFE`:   assumes the diagram libraries' secure-mode request sanitization is sufficient.
+- `SAFE`: assumes the diagram libraries' secure-mode request sanitization is sufficient.
 - `SECURE`: prevents attempts to read files from the file system or from the network.
 
 By default, Kroki is running in `SECURE` mode.
@@ -593,7 +593,7 @@ podman run -p8000:8000 -e KROKI_SSL=true --env-file=.env yuzutech/kroki
 
 If SSL is enabled, both `KROKI_SSL_KEY` (or `KROKI_SSL_KEY_PATH`) and `KROKI_SSL_CERT` (or `KROKI_SSL_CERT_PATH`) must be configured.
 
-== Enabling https://opentelemetry.io/[OpenTelemetry] tracing 
+== Enabling https://opentelemetry.io/[OpenTelemetry] tracing
 
 You can configure OpenTelemetry tracing with the environment variables.
 
