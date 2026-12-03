@@ -60,6 +60,11 @@ A managed VPS provider whose step-by-step guide runs Kroki and its Mermaid, BPMN
 +
 image::https://www.simafri.com/assets/img/self-host-on-simafri.svg[Host Kroki on Simafri,link=https://www.simafri.com/en/guides/self-host-kroki/]
 
+https://weeny.cloud/deploy/kroki[Weeny.Cloud]::
+Runs the Kroki gateway on a Linux VM with root access and a private HTTPS endpoint. Includes the built-in Graphviz and PlantUML renderers.
++
+image::https://weeny.cloud/deploy-on-weeny-cloud.svg[Deploy on Weeny.Cloud,link=https://weeny.cloud/deploy/kroki]
+
 NOTE: These are third-party/community offerings, not officially operated by the Kroki team.
 
 == Quickstart
