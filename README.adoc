@@ -60,6 +60,11 @@ A managed VPS provider whose step-by-step guide runs Kroki and its Mermaid, BPMN
 +
 image::https://www.simafri.com/assets/img/self-host-on-simafri.svg[Host Kroki on Simafri,link=https://www.simafri.com/en/guides/self-host-kroki/]
 
+https://appdonia.com/self-host/kroki[Appdonia]::
+A platform that deploys open-source apps on your own server, with a one-click install that runs Kroki and its Mermaid, BPMN and Excalidraw companions.
++
+image::https://appdonia.com/images/badges/deploy-on-appdonia.svg[Deploy on Appdonia,link=https://appdonia.com/self-host/kroki]
+
 NOTE: These are third-party/community offerings, not officially operated by the Kroki team.
 
 == Quickstart
