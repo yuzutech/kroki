@@ -131,6 +131,11 @@ Runs the Kroki gateway on a Linux VM with root access and a private HTTPS endpoi
 +
 image::.github/assets/deploy-on-weeny-cloud.svg[Deploy on Weeny.Cloud,link=https://weeny.cloud/deploy/kroki]
 
+https://appdonia.com/self-host/kroki[Appdonia]::
+A platform that deploys open-source apps on your own server, with a one-click install that runs Kroki and its Mermaid, BPMN and Excalidraw companions.
++
+image::https://appdonia.com/images/badges/deploy-on-appdonia.svg[Deploy on Appdonia,link=https://appdonia.com/self-host/kroki]
+
 NOTE: These are third-party/community offerings, not officially operated by the Kroki team.
 
 == Contributing
