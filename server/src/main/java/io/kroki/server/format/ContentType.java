@@ -19,6 +19,7 @@ public class ContentType {
     map.put(FileFormat.BASE64, "text/plain; charset=x-user-defined");
     map.put(FileFormat.TXT, "text/plain");
     map.put(FileFormat.UTXT, "text/plain; charset=utf-8");
+    map.put(FileFormat.RAW, "text/plain; charset=utf-8");
     CONTENT_TYPE = Collections.unmodifiableMap(map);
   }
 
@@ -29,7 +30,7 @@ public class ContentType {
   public static FileFormat get(String mimeType) {
     Set<Map.Entry<FileFormat, String>> entries = CONTENT_TYPE.entrySet();
     for (Map.Entry<FileFormat, String> entry : entries) {
-      if (entry.getValue().equals(mimeType)) {
+      if (entry.getKey() != FileFormat.RAW && entry.getValue().equals(mimeType)) {
         return entry.getKey();
       }
     }

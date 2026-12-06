@@ -21,10 +21,12 @@ import io.vertx.ext.web.RoutingContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 
 public class DiagramHandler {
@@ -64,7 +66,9 @@ public class DiagramHandler {
       }
       String sourceEncoded = request.getParam("source_encoded");
       try {
-        String sourceDecoded = service.getSourceDecoder().decode(sourceEncoded);
+        String sourceDecoded = fileFormat == FileFormat.RAW
+          ? service.getSourceDecoder().decodeRaw(sourceEncoded)
+          : service.getSourceDecoder().decode(sourceEncoded);
         MultiMap headers = request.headers();
         MultiMap params = request.params();
         JsonObject options = getOptions(new JsonObject(), headers, params);
@@ -179,7 +183,7 @@ public class DiagramHandler {
       .collect(Collectors.toList());
     List<FileFormat> supportedFormats = service.getSupportedFormats();
     if (mimeTypes.isEmpty()) {
-      throw new UndefinedOutputFormatException(serviceName, supportedFormats);
+      throw new UndefinedOutputFormatException(serviceName, getSupportedFormats());
     }
     for (String mimeType : mimeTypes) {
       FileFormat fileFormat = ContentType.get(mimeType);
@@ -187,7 +191,7 @@ public class DiagramHandler {
         return fileFormat;
       }
     }
-    throw new UnsupportedMimeTypeException(mimeTypes, serviceName, supportedFormats);
+    throw new UnsupportedMimeTypeException(mimeTypes, serviceName, getSupportedFormats());
   }
 
   static JsonObject getOptions(JsonObject diagramOptions, MultiMap headers, MultiMap params) {
@@ -215,16 +219,26 @@ public class DiagramHandler {
 
   public FileFormat validate(String serviceName, String outputFormat) {
     FileFormat fileFormat = FileFormat.get(outputFormat);
-    List<FileFormat> supportedFormats = service.getSupportedFormats();
+    List<FileFormat> supportedFormats = getSupportedFormats();
     if (fileFormat == null || !supportedFormats.contains(fileFormat)) {
       throw new UnsupportedFormatException(outputFormat, serviceName, supportedFormats);
     }
     return fileFormat;
   }
 
+  public List<FileFormat> getSupportedFormats() {
+    List<FileFormat> supportedFormats = new ArrayList<>(service.getSupportedFormats());
+    if (!supportedFormats.isEmpty() && !supportedFormats.contains(FileFormat.RAW)) {
+      supportedFormats.add(FileFormat.RAW);
+    }
+    return supportedFormats;
+  }
+
   public void convert(RoutingContext routingContext, String sourceDecoded, String serviceName, FileFormat fileFormat, JsonObject options) {
     long start = System.currentTimeMillis();
-    Future<Buffer> result = service.convert(sourceDecoded, serviceName, fileFormat, options);
+    Future<Buffer> result = fileFormat == FileFormat.RAW
+      ? Future.succeededFuture(Buffer.buffer(sourceDecoded.getBytes(StandardCharsets.UTF_8)))
+      : service.convert(sourceDecoded, serviceName, fileFormat, options);
     result.onComplete(buffer -> {
       logging.convert(routingContext, start, serviceName, fileFormat);
       if (buffer == null) {

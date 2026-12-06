@@ -74,8 +74,17 @@ public class OpenApiTest {
   void should_document_the_formats_supported_by_each_diagram() {
     JsonObject paths = spec.getJsonObject("paths");
 
-    assertThat(outputFormats(paths, "/mermaid/{output_format}/{source_encoded}")).containsExactly("png", "svg");
-    assertThat(outputFormats(paths, "/plantuml/{output_format}/{source_encoded}")).containsExactly("png", "svg", "pdf", "base64", "txt", "utxt");
+    assertThat(outputFormats(paths, "/mermaid/{output_format}/{source_encoded}")).containsExactly("png", "svg", "raw");
+    assertThat(outputFormats(paths, "/plantuml/{output_format}/{source_encoded}")).containsExactly("png", "svg", "pdf", "base64", "txt", "utxt", "raw");
+  }
+
+  @Test
+  void should_document_raw_as_plain_text_response() {
+    JsonObject response = spec.getJsonObject("paths").getJsonObject("/mermaid/{output_format}/{source_encoded}")
+      .getJsonObject("get").getJsonObject("responses").getJsonObject("200");
+
+    assertThat(response.getString("description")).contains("decoded source for the raw format");
+    assertThat(response.getJsonObject("content").containsKey("text/plain; charset=utf-8")).isTrue();
   }
 
   @Test

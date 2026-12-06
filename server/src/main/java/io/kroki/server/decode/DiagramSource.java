@@ -35,14 +35,22 @@ public class DiagramSource {
   }
 
   public static String plantumlDecode(String source) throws DecodeException {
+    return plantumlDecode(source, true);
+  }
+
+  public static String plantumlDecodeRaw(String source) throws DecodeException {
+    return plantumlDecode(source, false);
+  }
+
+  private static String plantumlDecode(String source, boolean trim) throws DecodeException {
     try {
-      return unsafePlantumlDecode(source);
+      return unsafePlantumlDecode(source, trim);
     } catch (UnsupportedEncodingException e) {
       throw new DecodeException("Characters must be encoded in UTF-8.", e);
     }
   }
 
-  private static String unsafePlantumlDecode(String source) throws UnsupportedEncodingException, DecodeException {
+  private static String unsafePlantumlDecode(String source, boolean trim) throws UnsupportedEncodingException, DecodeException {
     String text = URLDecoder.decode(source, StandardCharsets.UTF_8);
     try {
       Transcoder transcoder = TranscoderUtil.getDefaultTranscoder();
@@ -50,7 +58,7 @@ public class DiagramSource {
       // encapsulate the UML syntax if necessary
     } catch (ArrayIndexOutOfBoundsException | IOException e) {
       // Unable to decode with the PlantUML decoder, try the default decoder
-      text = DiagramSource.decode(text);
+      text = DiagramSource.decode(text, trim);
     }
     return text;
   }

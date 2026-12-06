@@ -200,7 +200,7 @@ public class CompanionRegistry {
     List<FileFormat> formats = new ArrayList<>();
     for (Object formatValue : (JsonArray) value) {
       FileFormat fileFormat = formatValue instanceof String ? FileFormat.get((String) formatValue) : null;
-      if (fileFormat == null) {
+      if (fileFormat == null || fileFormat == FileFormat.RAW) {
         throw new BadRequestException("Field formats contains an unsupported format: '" + formatValue + "'", 400);
       }
       formats.add(fileFormat);

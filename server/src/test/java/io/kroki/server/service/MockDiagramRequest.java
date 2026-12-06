@@ -109,4 +109,8 @@ public class MockDiagramRequest {
   public RoutingContext getRoutingContext() {
     return routingContext;
   }
+
+  public HttpServerResponse getHttpServerResponse() {
+    return httpServerResponse;
+  }
 }

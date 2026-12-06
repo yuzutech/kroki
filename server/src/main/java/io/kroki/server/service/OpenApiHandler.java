@@ -58,7 +58,7 @@ public class OpenApiHandler {
       if (handler == null) {
         continue; // unregistered concurrently
       }
-      if (addDiagramPaths(paths, name, handler.getService())) {
+      if (addDiagramPaths(paths, name, handler)) {
         diagramTypes.add(name);
       }
     }
@@ -68,14 +68,13 @@ public class OpenApiHandler {
     return spec;
   }
 
-  /**
-   * @return {@code false} when the diagram type has no output format, and is therefore not documented
-   */
-  private boolean addDiagramPaths(JsonObject paths, String name, DiagramService service) {
-    List<FileFormat> formats = service.getSupportedFormats();
+  private boolean addDiagramPaths(JsonObject paths, String name, DiagramHandler handler) {
+    DiagramService service = handler.getService();
+    List<FileFormat> formats = handler.getSupportedFormats();
     if (formats.isEmpty()) {
-      return false; // nothing to document, and an empty enum would be invalid
+      return false;
     }
+    List<FileFormat> rendererFormats = service.getSupportedFormats();
     List<DiagramOption> options = service.getOptions();
     String libraryVersion = service.getVersion();
     String description = libraryVersion == null || libraryVersion.isBlank()
@@ -83,8 +82,8 @@ public class OpenApiHandler {
       : "Diagram library version: `" + libraryVersion + "`.\n\n" + HEADERS_NOTE;
 
     // built once, copied per operation so no operation shares mutable objects with another
-    JsonArray optionParams = optionParameters(options, formats);
-    JsonObject requestBody = diagramInput(options, formats);
+    JsonArray optionParams = optionParameters(options, rendererFormats);
+    JsonObject requestBody = diagramInput(options, formats, rendererFormats);
 
     paths.put("/" + name + "/{output_format}/{source_encoded}", new JsonObject()
       .put("get", operation(name, "get" + pascal(name),
@@ -150,12 +149,12 @@ public class OpenApiHandler {
     return parameter.put("schema", schema);
   }
 
-  private static JsonObject diagramInput(List<DiagramOption> options, List<FileFormat> formats) {
+  private static JsonObject diagramInput(List<DiagramOption> options, List<FileFormat> formats, List<FileFormat> rendererFormats) {
     JsonObject properties = new JsonObject();
     List<String> prefixNotes = new ArrayList<>();
     for (DiagramOption option : options) {
-      if (!appliesTo(option, formats)) continue;
-      String description = optionDescription(option, formats);
+      if (!appliesTo(option, rendererFormats)) continue;
+      String description = optionDescription(option, rendererFormats);
       if (option.kind() == DiagramOption.Kind.PREFIX) {
         prefixNotes.add("`" + option.name() + "<name>`" + (description.isBlank() ? "" : ": " + description));
       } else {
@@ -242,7 +241,7 @@ public class OpenApiHandler {
       }
       content.put(ContentType.get(format), new JsonObject().put("schema", schema));
     }
-    return new JsonObject().put("description", "The rendered diagram.").put("content", content);
+    return new JsonObject().put("description", "The rendered diagram, or the decoded source for the raw format.").put("content", content);
   }
 
   private static JsonObject ref(String path) {
