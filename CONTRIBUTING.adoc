@@ -1,0 +1,114 @@
+= Contributing guide
+:uri-maven: https://maven.apache.org/
+:uri-mise: https://mise.jdx.dev/getting-started.html
+:uri-conventional-commits: https://www.conventionalcommits.org/
+
+This guide describes how the repository is organized and how to build, run and test Kroki from source.
+To update a third-party dependency or prepare a release, see the link:MAINTAINING.adoc[maintainer guide].
+
+Questions are welcome on the https://kroki.zulipchat.com/[Zulip chat].
+To report a vulnerability, follow the link:SECURITY.md[security policy].
+
+== Project layout
+
+Kroki has a modular architecture.
+A gateway server receives the requests and delegates the rendering to a diagram library, which is either a command-line tool bundled in the gateway image or a companion web server running in its own container.
+
+=== Gateway server
+
+server::
+A Java web server (powered by _Vert.x_) that acts as a gateway.
+It is built using {uri-maven}[Maven].
+The Dockerfile of the `yuzutech/kroki` image is in `server/ops/docker`.
+
+=== Companion servers
+
+Each companion is a web server written in JavaScript (powered by _micro_) that renders diagrams in a headless Chromium instance, and is published as its own Docker image.
+
+mermaid::
+Provides the _Mermaid_ diagram library (`yuzutech/kroki-mermaid`).
+
+bpmn::
+Provides the _bpmn-js_ diagram library (`yuzutech/kroki-bpmn`).
+
+excalidraw::
+Provides _Excalidraw_ (`yuzutech/kroki-excalidraw`).
+
+diagrams.net::
+Provides _diagrams.net_ (`yuzutech/kroki-diagramsnet`, experimental).
+
+lib/browser-instance::
+The Chromium launch settings shared by the companion servers.
+
+=== Command-line tools
+
+These tools are compiled into a single binary and copied into the gateway image.
+
+nomnoml, bytefield, wavedrom, dbml::
+Node.js CLIs on top of the _Nomnoml_, _bytefield-svg_, _WaveDrom_ and _DBML_ diagram libraries.
+
+vega::
+A Deno CLI on top of the _Vega_ diagram library.
+Also supports the Vega-Lite concise grammar.
+
+tikz::
+The scripts that convert a TikZ diagram to SVG.
+
+tools::
+The Dockerfiles of the tools that rarely change (blockdiag, ditaa, erd, graphviz, pikchr, symbolator, umlet and wireviz).
+They are published as prebuilt images, so building Kroki only copies their binary (see the link:MAINTAINING.adoc#tool-images[maintainer guide]).
+
+=== Other directories
+
+docs::
+The source of the https://docs.kroki.io/[documentation], written in AsciiDoc and published with Antora.
+
+ci::
+The smoke tests (`ci/tests`) and the maintenance scripts (`ci/tasks`).
+
+== Build
+
+The versions of the build tools (Java, Node.js, Deno and `task`) are declared in `mise.toml`.
+Install {uri-mise}[mise], then install the tools at the versions used by the CI:
+
+ $ mise install
+
+=== Gateway server
+
+Build the server (and run its tests) using Maven:
+
+ $ task mavenBuild
+
+=== Docker images
+
+To build all the Docker images, use the following command:
+
+ $ task dockerBuildImages
+
+NOTE: If your user cannot access the Docker daemon, use `sudo "$(mise which task)" dockerBuildImages` because `sudo` does not inherit the tools installed by mise.
+
+== Run
+
+Once the Docker images are built, you can run Kroki using `docker`:
+
+ $ docker run -d -p 8000:8000 yuzutech/kroki
+
+To run the companion containers alongside the gateway, see the link:README.adoc#run-kroki-locally[README].
+
+== Test
+
+The smoke tests build the images, start the gateway with its companion containers and render a diagram of each type:
+
+ $ task smokeTests
+
+Each JavaScript module has its own `package.json`.
+Run the linter (and the tests, when the module has some) from the directory of the module you changed:
+
+ $ npm install
+ $ npm run lint
+ $ npm test
+
+== Conventions
+
+* Use {uri-conventional-commits}[Conventional Commits] for commit messages (`feat:`, `fix:`, `docs:`...), with an optional scope such as `fix(mermaid):`.
+* Add an entry under `## [Unreleased]` in `CHANGELOG.md` whenever your change is user-facing, with a link to the pull request.
