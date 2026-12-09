@@ -74,17 +74,19 @@ public class OpenApiTest {
   void should_document_the_formats_supported_by_each_diagram() {
     JsonObject paths = spec.getJsonObject("paths");
 
-    assertThat(outputFormats(paths, "/mermaid/{output_format}/{source_encoded}")).containsExactly("png", "svg", "raw");
-    assertThat(outputFormats(paths, "/plantuml/{output_format}/{source_encoded}")).containsExactly("png", "svg", "pdf", "base64", "txt", "utxt", "raw");
+    assertThat(outputFormats(paths, "/mermaid/{output_format}/{source_encoded}")).containsExactly("png", "svg");
+    assertThat(outputFormats(paths, "/plantuml/{output_format}/{source_encoded}")).containsExactly("png", "svg", "pdf", "base64", "txt", "utxt");
   }
 
   @Test
-  void should_document_raw_as_plain_text_response() {
-    JsonObject response = spec.getJsonObject("paths").getJsonObject("/mermaid/{output_format}/{source_encoded}")
-      .getJsonObject("get").getJsonObject("responses").getJsonObject("200");
+  void should_document_the_source_endpoint_of_each_diagram() {
+    JsonObject operation = spec.getJsonObject("paths").getJsonObject("/mermaid/source/{source_encoded}").getJsonObject("get");
 
-    assertThat(response.getString("description")).contains("decoded source for the raw format");
-    assertThat(response.getJsonObject("content").containsKey("text/plain; charset=utf-8")).isTrue();
+    assertThat(operation.getJsonArray("tags")).containsExactly("mermaid");
+    // no output format and no diagram option: the diagram is not converted
+    assertThat(operation.getJsonArray("parameters")).containsExactly(new JsonObject().put("$ref", "#/components/parameters/SourceEncoded"));
+    assertThat(operation.getJsonObject("responses").getJsonObject("200").getJsonObject("content").fieldNames())
+      .containsExactly("text/plain; charset=utf-8");
   }
 
   @Test
@@ -103,6 +105,9 @@ public class OpenApiTest {
     operations(spec).forEach((label, operation) -> {
       if (label.equals("POST /") || !operation.containsKey("tags")) {
         return; // fixed endpoints
+      }
+      if (label.endsWith("/source/{source_encoded}")) {
+        return; // the diagram is not converted, so the options do not apply
       }
       assertThat(operation.getString("description")).as(label).contains("Kroki-Diagram-Options-<name>");
       assertThat(inlineParameters(operation)).as(label).noneMatch(parameter -> "header".equals(parameter.getString("in")));

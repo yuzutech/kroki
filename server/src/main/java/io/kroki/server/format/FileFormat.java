@@ -7,7 +7,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public enum FileFormat {
-  PNG, SVG, JPEG, PDF, BASE64, TXT, UTXT, RAW;
+  PNG, SVG, JPEG, PDF, BASE64, TXT, UTXT;
 
   public static FileFormat get(String format) {
     if (format == null || format.trim().isEmpty()) {

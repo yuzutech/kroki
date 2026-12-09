@@ -99,14 +99,6 @@ class CompanionRegistryTest {
   }
 
   @Test
-  void should_reject_registration_with_the_gateway_raw_format() {
-    JsonObject payload = payload("mscgen").put("formats", new JsonArray().add("raw"));
-    assertThatThrownBy(() -> companionRegistry.register(payload))
-      .isInstanceOf(BadRequestException.class)
-      .hasMessageContaining("unsupported format");
-  }
-
-  @Test
   void should_reject_registration_with_an_invalid_port() {
     JsonObject payload = payload("mscgen").put("port", 0);
     assertThatThrownBy(() -> companionRegistry.register(payload))

@@ -1,6 +1,5 @@
 package io.kroki.server.decode;
 
-import io.kroki.server.decode.transcoder.TranscoderUtil;
 import io.kroki.server.error.DecodeException;
 import org.junit.jupiter.api.Test;
 
@@ -76,22 +75,5 @@ class DiagramSourceTest {
       "    +----------+\n";
     String sourceEncoded = new String(DiagramSource.encode(source));
     assertThat(DiagramSource.decode(sourceEncoded, false)).isEqualTo(source);
-  }
-
-  @Test
-  void should_decode_plantuml_special_url_after_transcoder_normalizes_outer_whitespace() throws Exception {
-    String source = " \n@startuml\nBob -> Alice : hello\n@enduml\n ";
-    String sourceEncoded = TranscoderUtil.getDefaultTranscoder().encode(source);
-
-    assertThat(DiagramSource.plantumlDecodeRaw(sourceEncoded))
-      .isEqualTo("@startuml\nBob -> Alice : hello\n@enduml");
-  }
-
-  @Test
-  void should_preserve_whitespace_in_plantuml_raw_generic_fallback() throws DecodeException {
-    String source = " \n@startuml\nBob -> Alice : hello\n@enduml\n ";
-    String sourceEncoded = new String(DiagramSource.encode(source));
-
-    assertThat(DiagramSource.plantumlDecodeRaw(sourceEncoded)).isEqualTo(source);
   }
 }

@@ -40,6 +40,10 @@ public class DiagramRegistry {
     DiagramHandler diagramHandler = new DiagramHandler(diagramService, new Caching(diagramService.getVersion()));
     for (String name : names) {
       List<Route> routes = new ArrayList<>();
+      // registered before the conversion route, otherwise "source" would be read as an output format
+      routes.add(router.get("/" + name + "/source/:source_encoded")
+        .handler(diagramHandler.createRequestReceived(name))
+        .handler(diagramHandler.createGetSource()));
       routes.add(router.get("/" + name + "/:output_format/:source_encoded")
         .handler(diagramHandler.createRequestReceived(name))
         .handler(diagramHandler.createGet(name)));

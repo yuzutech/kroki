@@ -58,7 +58,7 @@ public class OpenApiHandler {
       if (handler == null) {
         continue; // unregistered concurrently
       }
-      if (addDiagramPaths(paths, name, handler)) {
+      if (addDiagramPaths(paths, name, handler.getService())) {
         diagramTypes.add(name);
       }
     }
@@ -68,13 +68,14 @@ public class OpenApiHandler {
     return spec;
   }
 
-  private boolean addDiagramPaths(JsonObject paths, String name, DiagramHandler handler) {
-    DiagramService service = handler.getService();
-    List<FileFormat> formats = handler.getSupportedFormats();
+  /**
+   * @return {@code false} when the diagram type has no output format, and is therefore not documented
+   */
+  private boolean addDiagramPaths(JsonObject paths, String name, DiagramService service) {
+    List<FileFormat> formats = service.getSupportedFormats();
     if (formats.isEmpty()) {
-      return false;
+      return false; // nothing to document, and an empty enum would be invalid
     }
-    List<FileFormat> rendererFormats = service.getSupportedFormats();
     List<DiagramOption> options = service.getOptions();
     String libraryVersion = service.getVersion();
     String description = libraryVersion == null || libraryVersion.isBlank()
@@ -82,8 +83,8 @@ public class OpenApiHandler {
       : "Diagram library version: `" + libraryVersion + "`.\n\n" + HEADERS_NOTE;
 
     // built once, copied per operation so no operation shares mutable objects with another
-    JsonArray optionParams = optionParameters(options, rendererFormats);
-    JsonObject requestBody = diagramInput(options, formats, rendererFormats);
+    JsonArray optionParams = optionParameters(options, formats);
+    JsonObject requestBody = diagramInput(options, formats);
 
     paths.put("/" + name + "/{output_format}/{source_encoded}", new JsonObject()
       .put("get", operation(name, "get" + pascal(name),
@@ -92,6 +93,20 @@ public class OpenApiHandler {
           .add(outputFormatParameter(formats))
           .add(ref("parameters/SourceEncoded"))
           .addAll(optionParams.copy()))));
+
+    paths.put("/" + name + "/source/{source_encoded}", new JsonObject()
+      .put("get", new JsonObject()
+        .put("tags", new JsonArray().add(name))
+        .put("operationId", "get" + pascal(name) + "Source")
+        .put("summary", "Get the source of a " + name + " diagram encoded in the URL")
+        .put("description", "Decodes the diagram source and returns it as plain text. The diagram is not converted.")
+        .put("parameters", new JsonArray().add(ref("parameters/SourceEncoded")))
+        .put("responses", new JsonObject()
+          .put("200", new JsonObject()
+            .put("description", "The diagram source.")
+            .put("content", new JsonObject()
+              .put(DiagramHandler.SOURCE_CONTENT_TYPE, new JsonObject().put("schema", new JsonObject().put("type", "string")))))
+          .put("default", ref("responses/Error")))));
 
     paths.put("/" + name, new JsonObject()
       .put("post", operation(name, "post" + pascal(name),
@@ -149,12 +164,12 @@ public class OpenApiHandler {
     return parameter.put("schema", schema);
   }
 
-  private static JsonObject diagramInput(List<DiagramOption> options, List<FileFormat> formats, List<FileFormat> rendererFormats) {
+  private static JsonObject diagramInput(List<DiagramOption> options, List<FileFormat> formats) {
     JsonObject properties = new JsonObject();
     List<String> prefixNotes = new ArrayList<>();
     for (DiagramOption option : options) {
-      if (!appliesTo(option, rendererFormats)) continue;
-      String description = optionDescription(option, rendererFormats);
+      if (!appliesTo(option, formats)) continue;
+      String description = optionDescription(option, formats);
       if (option.kind() == DiagramOption.Kind.PREFIX) {
         prefixNotes.add("`" + option.name() + "<name>`" + (description.isBlank() ? "" : ": " + description));
       } else {
@@ -241,7 +256,7 @@ public class OpenApiHandler {
       }
       content.put(ContentType.get(format), new JsonObject().put("schema", schema));
     }
-    return new JsonObject().put("description", "The rendered diagram, or the decoded source for the raw format.").put("content", content);
+    return new JsonObject().put("description", "The rendered diagram.").put("content", content);
   }
 
   private static JsonObject ref(String path) {

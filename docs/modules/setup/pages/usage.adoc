@@ -33,7 +33,14 @@ And here's the result:
 
 image::graphviz-hello-world.svg[]
 
-[[post-request]]
+[[get-source]]
+To get the diagram source back from an encoded diagram, replace the output format with `source`:
+
+[source,http]
+GET /graphviz/source/eNpLyUwvSizIUHBXqPZIzcnJ17ULzy_KSanlAgB1EAjQ
+
+Kroki decodes the diagram and returns its source as plain text (`digraph G {Hello->World}`), without converting it.
+
 You can also call Kroki with `POST`:
 
 [source,http]

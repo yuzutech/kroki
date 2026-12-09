@@ -128,11 +128,6 @@ public class Plantuml implements DiagramService {
       public String decode(String encoded) throws DecodeException {
         return DiagramSource.plantumlDecode(encoded);
       }
-
-      @Override
-      public String decodeRaw(String encoded) throws DecodeException {
-        return DiagramSource.plantumlDecodeRaw(encoded);
-      }
     };
     this.plantumlCommand = new PlantumlCommand(this.safeMode, config);
     this.ditaaCommand = new DitaaCommand(config);

@@ -16,15 +16,14 @@ import io.vertx.core.http.HttpServerResponse;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.RoutingContext;
 import org.assertj.core.util.Lists;
-import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
-import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -100,94 +99,6 @@ class DiagramHandlerTest {
     RoutingContext routingContext = mockDiagramRequest.getRoutingContext();
     diagramHandler.createGet("plantuml").handle(routingContext);
     verify(mockDiagramService).convert(eq("@startuml\nBob -> Alice : hello\n@enduml"), eq("plantuml"), eq(FileFormat.SVG), any());
-  }
-
-  @Test
-  void should_return_decoded_source_as_raw_for_get_request() {
-    DiagramService mockDiagramService = mockDiagramService(Lists.newArrayList(FileFormat.SVG), new SourceDecoder() {
-      @Override
-      public String decode(String encoded) throws DecodeException {
-        return DiagramSource.decode(encoded);
-      }
-    });
-    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService);
-    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
-    String source = "\n digraph { a -> b } \n";
-    mockDiagramRequest.setMethod(HttpMethod.GET);
-    mockDiagramRequest.addParam("output_format", "raw");
-    mockDiagramRequest.addParam("source_encoded", new String(DiagramSource.encode(source), StandardCharsets.UTF_8));
-
-    diagramHandler.createGet("graphviz").handle(mockDiagramRequest.getRoutingContext());
-
-    assertRawResponse(mockDiagramRequest.getHttpServerResponse(), source);
-    verify(mockDiagramService, never()).convert(any(), any(), any(), any());
-  }
-
-  @Test
-  void should_return_source_as_raw_for_plain_text_post_request() {
-    DiagramService mockDiagramService = mockDiagramService(Lists.newArrayList(FileFormat.SVG), null);
-    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService);
-    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
-    String source = "\n digraph { a -> b } \n";
-    mockDiagramRequest.setMethod(HttpMethod.POST);
-    mockDiagramRequest.addParam("output_format", "raw");
-    mockDiagramRequest.setContentType("text/plain");
-    mockDiagramRequest.setBodyAsString(source);
-
-    diagramHandler.createPost("graphviz").handle(mockDiagramRequest.getRoutingContext());
-
-    assertRawResponse(mockDiagramRequest.getHttpServerResponse(), source);
-    verify(mockDiagramService, never()).convert(any(), any(), any(), any());
-  }
-
-  @Test
-  void should_return_source_as_raw_for_json_post_request() {
-    DiagramService mockDiagramService = mockDiagramService(Lists.newArrayList(FileFormat.SVG), null);
-    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService);
-    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
-    String source = "\n digraph { a -> b } \n";
-    mockDiagramRequest.setMethod(HttpMethod.POST);
-    mockDiagramRequest.setContentType("application/json");
-    mockDiagramRequest.setBodyAsString(new JsonObject()
-      .put("diagram_source", source)
-      .put("output_format", "raw")
-      .encode());
-
-    diagramHandler.createPost("graphviz").handle(mockDiagramRequest.getRoutingContext());
-
-    assertRawResponse(mockDiagramRequest.getHttpServerResponse(), source);
-    verify(mockDiagramService, never()).convert(any(), any(), any(), any());
-  }
-
-  @Test
-  void should_reject_raw_get_request_with_invalid_encoded_source() {
-    DiagramService mockDiagramService = mockDiagramService(Lists.newArrayList(FileFormat.SVG), new SourceDecoder() {
-      @Override
-      public String decode(String encoded) throws DecodeException {
-        return DiagramSource.decode(encoded);
-      }
-    });
-    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService);
-    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
-    mockDiagramRequest.setMethod(HttpMethod.GET);
-    mockDiagramRequest.addParam("output_format", "raw");
-    mockDiagramRequest.addParam("source_encoded", "invalid");
-    RoutingContext routingContext = mockDiagramRequest.getRoutingContext();
-
-    diagramHandler.createGet("graphviz").handle(routingContext);
-
-    verify(routingContext).fail(any(BadRequestException.class));
-    verify(mockDiagramService, never()).convert(any(), any(), any(), any());
-  }
-
-  @Test
-  void should_not_support_raw_when_service_has_no_renderer_formats() {
-    DiagramService mockDiagramService = mockDiagramService(List.of(), null);
-    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService);
-
-    assertThat(diagramHandler.getSupportedFormats()).isEmpty();
-    assertThatThrownBy(() -> diagramHandler.validate("empty", "raw"))
-      .isInstanceOf(UnsupportedFormatException.class);
   }
 
   /**
@@ -416,18 +327,53 @@ class DiagramHandlerTest {
     assertThat(actual.getMap()).isEqualTo(expected);
   }
 
+  @Test
+  void should_return_the_decoded_source_without_converting_the_diagram() {
+    DiagramService mockDiagramService = mockDiagramService(Lists.newArrayList(FileFormat.SVG), defaultSourceDecoder());
+    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService);
+    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
+    mockDiagramRequest.setMethod(HttpMethod.GET);
+    mockDiagramRequest.addParam("source_encoded", new String(DiagramSource.encode("digraph {\n  a -> b [label=\"é\"]\n}"), StandardCharsets.UTF_8));
+
+    diagramHandler.createGetSource().handle(mockDiagramRequest.getRoutingContext());
+
+    HttpServerResponse response = mockDiagramRequest.getHttpServerResponse();
+    verify(response).putHeader(HttpHeaders.CONTENT_TYPE, "text/plain; charset=utf-8");
+    verify(response).putHeader("X-Content-Type-Options", "nosniff");
+    ArgumentCaptor<Buffer> body = ArgumentCaptor.forClass(Buffer.class);
+    verify(response).end(body.capture());
+    assertThat(body.getValue().toString(StandardCharsets.UTF_8)).isEqualTo("digraph {\n  a -> b [label=\"é\"]\n}");
+    verify(mockDiagramService, never()).convert(any(), any(), any(), any());
+  }
+
+  @Test
+  void should_reject_a_source_request_when_the_source_cannot_be_decoded() {
+    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService(Lists.newArrayList(FileFormat.SVG), defaultSourceDecoder()));
+    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
+    mockDiagramRequest.setMethod(HttpMethod.GET);
+    mockDiagramRequest.addParam("source_encoded", "not-an-encoded-diagram");
+    RoutingContext routingContext = mockDiagramRequest.getRoutingContext();
+
+    diagramHandler.createGetSource().handle(routingContext);
+
+    verify(routingContext).fail(any(BadRequestException.class));
+    verify(mockDiagramRequest.getHttpServerResponse(), never()).end(any(Buffer.class));
+  }
+
+  private static SourceDecoder defaultSourceDecoder() {
+    return new SourceDecoder() {
+      @Override
+      public String decode(String encoded) throws DecodeException {
+        return DiagramSource.decode(encoded);
+      }
+    };
+  }
+
   private DiagramService mockDiagramService(List<FileFormat> supportedFormats, SourceDecoder sourceDecoder) {
     DiagramService diagramService = mock(DiagramService.class);
     when(diagramService.getSupportedFormats()).thenReturn(supportedFormats);
     when(diagramService.getSourceDecoder()).thenReturn(sourceDecoder);
     when(diagramService.convert(any(), any(), any(), any())).thenReturn(Future.succeededFuture(Buffer.buffer("")));
     return diagramService;
-  }
-
-  private void assertRawResponse(HttpServerResponse response, String expectedSource) {
-    verify(response).putHeader(HttpHeaders.CONTENT_TYPE, "text/plain; charset=utf-8");
-    ArgumentCaptor<Buffer> responseBuffer = ArgumentCaptor.forClass(Buffer.class);
-    verify(response).end(responseBuffer.capture());
-    assertThat(responseBuffer.getValue().toString(StandardCharsets.UTF_8)).isEqualTo(expectedSource);
   }
 }
