@@ -41,6 +41,7 @@ GET /graphviz/source/eNpLyUwvSizIUHBXqPZIzcnJ17ULzy_KSanlAgB1EAjQ
 
 Kroki decodes the diagram and returns its source as plain text (`digraph G {Hello->World}`), without converting it.
 
+[[post-request]]
 You can also call Kroki with `POST`:
 
 [source,http]
