@@ -51,14 +51,25 @@ function set(object, path, value) {
 }
 
 function getTypedValue(value) {
-  if (value.toLowerCase() === 'true' || value.toLocaleString() === 'false') {
-    return value === 'true'
+  const lowerCaseValue = value.toLowerCase()
+  if (lowerCaseValue === 'true' || lowerCaseValue === 'false') {
+    return lowerCaseValue === 'true'
   }
   if (value.startsWith('[') && value.endsWith(']')) {
-    return value
-      .substring(1, value.length - 1)
-      .split(',')
-      .map(item => this.getTypedValue(item))
+    // A JSON array, as sent for a list in the diagram_options of a JSON request
+    try {
+      const array = JSON.parse(value)
+      if (Array.isArray(array)) {
+        return array
+      }
+    } catch {
+      // Not JSON: a list such as [#8FBC8F,#7CFC00]
+    }
+    const items = value.substring(1, value.length - 1)
+    if (items.trim() === '') {
+      return []
+    }
+    return items.split(',').map(item => getTypedValue(item.trim()))
   }
   if (!Number.isNaN(Number(value))) {
     return Number(value)
