@@ -63,6 +63,12 @@ const tests = [
   { engine: 'lini', file: 'services.lini', options: {}, outputFormat: ['svg'] },
   { engine: 'lini', file: 'services.lini', options: { theme: 'dark' }, outputFormat: ['svg'] },
   { engine: 'lini', file: 'services.lini', options: { static: 'true' }, outputFormat: ['svg'] },
+  { engine: 'd2', file: 'connections-cr.d2', description: 'CR line endings', options: {}, outputFormat: ['svg'] },
+  { engine: 'dbml', file: 'dbml-cr.dbml', description: 'CR line endings', options: {}, outputFormat: ['svg'] },
+  { engine: 'nomnoml', file: 'pirate-cr.nomnoml', description: 'CR line endings', options: {}, outputFormat: ['svg'] },
+  { engine: 'nomnoml', file: 'pirate-crlf.nomnoml', description: 'CRLF line endings', options: {}, outputFormat: ['svg'] },
+  { engine: 'pikchr', file: 'sqlite-architecture-cr.pikchr', description: 'CR line endings', options: {}, outputFormat: ['svg'] },
+  { engine: 'structurizr', file: 'gettingstarted-cr.structurizr', description: 'CR line endings', options: {}, outputFormat: ['svg'] },
 ]
 
 const mimeType = {
@@ -97,7 +103,8 @@ async function sendRequest (testCase, outputFormat) {
 describe('Diagrams', function () {
   tests.forEach((testCase) => {
     testCase.outputFormat.forEach(outputFormat => {
-      it(`${testCase.engine}/${outputFormat} with options ${JSON.stringify(testCase.options)} should answer with HTTP 200`, async () => {
+      const description = testCase.description ?? `options ${JSON.stringify(testCase.options)}`
+      it(`${testCase.engine}/${outputFormat} with ${description} should answer with HTTP 200`, async () => {
         const response = await sendRequest(testCase, outputFormat)
         try {
           deepEqual(response.status, 200, `status code must be 200 but was: ${response.status}`)

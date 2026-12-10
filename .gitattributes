@@ -1,0 +1,3 @@
+# Preserve the exact line endings of the smoke-test fixtures.
+ci/tests/diagrams/*-cr.* -text whitespace=cr-at-eol
+ci/tests/diagrams/*-crlf.* -text whitespace=cr-at-eol

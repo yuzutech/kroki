@@ -144,6 +144,32 @@ class DiagramHandlerTest {
     verify(mockDiagramService).convert(eq("Bob -> Alice : hello"), eq("plantuml"), eq(FileFormat.SVG), any());
   }
 
+  @Test
+  void should_normalize_crlf_to_lf() {
+    DiagramService renderer = mockDiagramService(List.of(FileFormat.SVG), null);
+    DiagramHandler handler = new DiagramHandler(renderer);
+    MockDiagramRequest request = new MockDiagramRequest();
+    request.setMethod(HttpMethod.POST);
+    request.addParam("output_format", "svg");
+    request.setBodyAsString("Bob -> Alice : hello\r\nAlice -> Bob : hi");
+
+    handler.createPost("plantuml").handle(request.getRoutingContext());
+    verify(renderer).convert(eq("Bob -> Alice : hello\nAlice -> Bob : hi"), eq("plantuml"), eq(FileFormat.SVG), any());
+  }
+
+  @Test
+  void should_normalize_cr_to_lf() {
+    DiagramService renderer = mockDiagramService(List.of(FileFormat.SVG), null);
+    DiagramHandler handler = new DiagramHandler(renderer);
+    MockDiagramRequest request = new MockDiagramRequest();
+    request.setMethod(HttpMethod.POST);
+    request.addParam("output_format", "svg");
+    request.setBodyAsString("Bob -> Alice : hello\rAlice -> Bob : hi");
+
+    handler.createPost("plantuml").handle(request.getRoutingContext());
+    verify(renderer).convert(eq("Bob -> Alice : hello\nAlice -> Bob : hi"), eq("plantuml"), eq(FileFormat.SVG), any());
+  }
+
   /**
    * Request:
    * <p>

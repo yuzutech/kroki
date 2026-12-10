@@ -40,6 +40,7 @@ versioned entry and uses it as the GitHub release notes.
 ### Fixed
 
 - Mermaid: a diagram option whose value is a list (written as `[a,b,c]` or as a JSON array) no longer fails with a `500` error. A list that is neither a plain `[a,b,c]` list nor a JSON array of strings, numbers or booleans is rejected with a `400` error that explains how to write it. Note that Mermaid currently appends the items to its default list instead of replacing it ([mermaid#9133](https://github.com/mermaid-js/mermaid/issues/9133)). Boolean values are now case-insensitive (`True` used to be read as `false`) ([#2323](https://github.com/yuzutech/kroki/pull/2323))
+- Normalize CRLF and standalone CR line endings to LF before rendering diagrams. ([#2326](https://github.com/yuzutech/kroki/pull/2326))
 - Graphviz: error messages no longer include the partial image (binary data for a PNG) written by `dot` before it failed ([#2312](https://github.com/yuzutech/kroki/pull/2312))
 - A diagram sent in a POST request with `Content-Type: application/x-www-form-urlencoded` (the default of `curl -d`) is no longer rejected with a `400` or `500` `Internal Server Error` when it is longer than 8192 bytes or contains a `%` that is not an escape sequence (a Mermaid `%%` comment, for instance) ([#2310](https://github.com/yuzutech/kroki/pull/2310))
 - When a diagram binary exits before reading the whole diagram source, the error of the binary is now returned instead of a `500` `Internal Server Error` (`Broken pipe`) ([#2310](https://github.com/yuzutech/kroki/pull/2310))
