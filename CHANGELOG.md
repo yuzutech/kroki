@@ -11,6 +11,8 @@ versioned entry and uses it as the GitHub release notes.
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-11
+
 ### Added
 
 - `GET /{diagram_type}/source/{source_encoded}` returns the diagram source encoded in the URL as plain text, without converting the diagram ([#2322](https://github.com/yuzutech/kroki/pull/2322))
