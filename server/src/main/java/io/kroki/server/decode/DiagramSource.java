@@ -27,6 +27,8 @@ public class DiagramSource {
         return result.trim();
       }
       return result;
+    } catch (Zlib.DecompressedSizeExceededException e) {
+      throw new DecodeException("Unable to decode the source. The decoded source exceeds " + e.getMaxSize() + " bytes, send the diagram source in the body of a POST request instead.", e);
     } catch (IOException e) {
       throw new DecodeException("Unable to decode the source.", e);
     } catch (IllegalArgumentException e) {

@@ -20,8 +20,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.zip.Deflater;
 
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -357,6 +360,29 @@ class DiagramHandlerTest {
     diagramHandler.createGetSource().handle(routingContext);
 
     verify(routingContext).fail(any(BadRequestException.class));
+    verify(mockDiagramRequest.getHttpServerResponse(), never()).end(any(Buffer.class));
+  }
+
+  @Test
+  void should_reject_a_source_request_when_the_decoded_source_is_too_large() {
+    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService(Lists.newArrayList(FileFormat.SVG), defaultSourceDecoder()));
+    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
+    mockDiagramRequest.setMethod(HttpMethod.GET);
+    // a "decompression bomb": 4 MB of zeros deflate to about 4 kB
+    Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION);
+    deflater.setInput(new byte[4 * 1024 * 1024]);
+    deflater.finish();
+    byte[] compressed = new byte[8192];
+    int length = deflater.deflate(compressed);
+    assertThat(deflater.finished()).isTrue();
+    mockDiagramRequest.addParam("source_encoded", Base64.getUrlEncoder().encodeToString(Arrays.copyOf(compressed, length)));
+    RoutingContext routingContext = mockDiagramRequest.getRoutingContext();
+
+    diagramHandler.createGetSource().handle(routingContext);
+
+    ArgumentCaptor<BadRequestException> failure = ArgumentCaptor.forClass(BadRequestException.class);
+    verify(routingContext).fail(failure.capture());
+    assertThat(failure.getValue().getMessage()).contains("The decoded source exceeds 1048576 bytes");
     verify(mockDiagramRequest.getHttpServerResponse(), never()).end(any(Buffer.class));
   }
 
