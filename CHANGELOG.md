@@ -13,12 +13,14 @@ versioned entry and uses it as the GitHub release notes.
 
 ### Added
 
+- `GET /{diagram_type}/source/{source_encoded}` returns the diagram source encoded in the URL as plain text, without converting the diagram ([#2322](https://github.com/yuzutech/kroki/pull/2322))
 - Nomnoml and WaveDrom: JSON error responses include the `line` and the `column` of a syntax error in the diagram source ([#2317](https://github.com/yuzutech/kroki/pull/2317))
 - Graphviz: JSON error responses include the `line` of a syntax error in the diagram source ([#2312](https://github.com/yuzutech/kroki/pull/2312))
 - Pikchr: JSON error responses include the `line` and the `column` of the error in the diagram source ([#2313](https://github.com/yuzutech/kroki/pull/2313))
 
 ### Changed
 
+- A diagram source encoded in the URL of a `GET` request is now rejected with a `400` status when it inflates to more than 1 MiB (1048576 bytes), so that a short URL cannot make the server inflate and return several megabytes. Send larger diagrams in the body of a `POST` request ([#2322](https://github.com/yuzutech/kroki/pull/2322))
 - Nomnoml: the column of a parse error now starts at 1 in the error message (it used to start at 0), like the `column` of the JSON error response ([#2317](https://github.com/yuzutech/kroki/pull/2317))
 - Pikchr: error messages now start with the error and its location, followed by the excerpt of the diagram source printed by Pikchr (the error used to come last), and no longer end with `(exit code 1)` ([#2313](https://github.com/yuzutech/kroki/pull/2313))
 - Nomnoml, Bytefield, DBML, WaveDrom, Vega, Vega-Lite, UMLet, WireViz and Ditaa: error messages no longer include a stack trace (JavaScript, Java or Python) or the warnings of the logging library, only the error reported by the diagram library ([#2314](https://github.com/yuzutech/kroki/pull/2314))

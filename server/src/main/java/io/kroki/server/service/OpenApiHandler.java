@@ -94,6 +94,20 @@ public class OpenApiHandler {
           .add(ref("parameters/SourceEncoded"))
           .addAll(optionParams.copy()))));
 
+    paths.put("/" + name + "/source/{source_encoded}", new JsonObject()
+      .put("get", new JsonObject()
+        .put("tags", new JsonArray().add(name))
+        .put("operationId", "get" + pascal(name) + "Source")
+        .put("summary", "Get the source of a " + name + " diagram encoded in the URL")
+        .put("description", "Decodes the diagram source and returns it as plain text. The diagram is not converted.")
+        .put("parameters", new JsonArray().add(ref("parameters/SourceEncoded")))
+        .put("responses", new JsonObject()
+          .put("200", new JsonObject()
+            .put("description", "The diagram source.")
+            .put("content", new JsonObject()
+              .put(DiagramHandler.SOURCE_CONTENT_TYPE, new JsonObject().put("schema", new JsonObject().put("type", "string")))))
+          .put("default", ref("responses/Error")))));
+
     paths.put("/" + name, new JsonObject()
       .put("post", operation(name, "post" + pascal(name),
         "Convert a " + name + " diagram", description, formats)

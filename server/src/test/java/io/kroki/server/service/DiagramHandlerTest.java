@@ -2,6 +2,7 @@ package io.kroki.server.service;
 
 import io.kroki.server.decode.DiagramSource;
 import io.kroki.server.decode.SourceDecoder;
+import io.kroki.server.error.BadRequestException;
 import io.kroki.server.error.DecodeException;
 import io.kroki.server.error.UnsupportedFormatException;
 import io.kroki.server.error.UnsupportedMimeTypeException;
@@ -9,19 +10,27 @@ import io.kroki.server.format.FileFormat;
 import io.vertx.core.Future;
 import io.vertx.core.MultiMap;
 import io.vertx.core.buffer.Buffer;
+import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpMethod;
+import io.vertx.core.http.HttpServerResponse;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.RoutingContext;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.zip.Deflater;
 
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -381,6 +390,71 @@ class DiagramHandlerTest {
     HashMap<String, Object> expected = new HashMap<>();
     expected.put("node-attribute-fontcolor", "LightSalmon");
     assertThat(actual.getMap()).isEqualTo(expected);
+  }
+
+  @Test
+  void should_return_the_decoded_source_without_converting_the_diagram() {
+    DiagramService mockDiagramService = mockDiagramService(Lists.newArrayList(FileFormat.SVG), defaultSourceDecoder());
+    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService);
+    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
+    mockDiagramRequest.setMethod(HttpMethod.GET);
+    mockDiagramRequest.addParam("source_encoded", new String(DiagramSource.encode("digraph {\n  a -> b [label=\"é\"]\n}"), StandardCharsets.UTF_8));
+
+    diagramHandler.createGetSource().handle(mockDiagramRequest.getRoutingContext());
+
+    HttpServerResponse response = mockDiagramRequest.getHttpServerResponse();
+    verify(response).putHeader(HttpHeaders.CONTENT_TYPE, "text/plain; charset=utf-8");
+    verify(response).putHeader("X-Content-Type-Options", "nosniff");
+    ArgumentCaptor<Buffer> body = ArgumentCaptor.forClass(Buffer.class);
+    verify(response).end(body.capture());
+    assertThat(body.getValue().toString(StandardCharsets.UTF_8)).isEqualTo("digraph {\n  a -> b [label=\"é\"]\n}");
+    verify(mockDiagramService, never()).convert(any(), any(), any(), any());
+  }
+
+  @Test
+  void should_reject_a_source_request_when_the_source_cannot_be_decoded() {
+    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService(Lists.newArrayList(FileFormat.SVG), defaultSourceDecoder()));
+    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
+    mockDiagramRequest.setMethod(HttpMethod.GET);
+    mockDiagramRequest.addParam("source_encoded", "not-an-encoded-diagram");
+    RoutingContext routingContext = mockDiagramRequest.getRoutingContext();
+
+    diagramHandler.createGetSource().handle(routingContext);
+
+    verify(routingContext).fail(any(BadRequestException.class));
+    verify(mockDiagramRequest.getHttpServerResponse(), never()).end(any(Buffer.class));
+  }
+
+  @Test
+  void should_reject_a_source_request_when_the_decoded_source_is_too_large() {
+    DiagramHandler diagramHandler = new DiagramHandler(mockDiagramService(Lists.newArrayList(FileFormat.SVG), defaultSourceDecoder()));
+    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
+    mockDiagramRequest.setMethod(HttpMethod.GET);
+    // a "decompression bomb": 4 MB of zeros deflate to about 4 kB
+    Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION);
+    deflater.setInput(new byte[4 * 1024 * 1024]);
+    deflater.finish();
+    byte[] compressed = new byte[8192];
+    int length = deflater.deflate(compressed);
+    assertThat(deflater.finished()).isTrue();
+    mockDiagramRequest.addParam("source_encoded", Base64.getUrlEncoder().encodeToString(Arrays.copyOf(compressed, length)));
+    RoutingContext routingContext = mockDiagramRequest.getRoutingContext();
+
+    diagramHandler.createGetSource().handle(routingContext);
+
+    ArgumentCaptor<BadRequestException> failure = ArgumentCaptor.forClass(BadRequestException.class);
+    verify(routingContext).fail(failure.capture());
+    assertThat(failure.getValue().getMessage()).contains("The decoded source exceeds 1048576 bytes");
+    verify(mockDiagramRequest.getHttpServerResponse(), never()).end(any(Buffer.class));
+  }
+
+  private static SourceDecoder defaultSourceDecoder() {
+    return new SourceDecoder() {
+      @Override
+      public String decode(String encoded) throws DecodeException {
+        return DiagramSource.decode(encoded);
+      }
+    };
   }
 
   private DiagramService mockDiagramService(List<FileFormat> supportedFormats, SourceDecoder sourceDecoder) {

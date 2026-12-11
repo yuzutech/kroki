@@ -79,6 +79,17 @@ public class OpenApiTest {
   }
 
   @Test
+  void should_document_the_source_endpoint_of_each_diagram() {
+    JsonObject operation = spec.getJsonObject("paths").getJsonObject("/mermaid/source/{source_encoded}").getJsonObject("get");
+
+    assertThat(operation.getJsonArray("tags")).containsExactly("mermaid");
+    // no output format and no diagram option: the diagram is not converted
+    assertThat(operation.getJsonArray("parameters")).containsExactly(new JsonObject().put("$ref", "#/components/parameters/SourceEncoded"));
+    assertThat(operation.getJsonObject("responses").getJsonObject("200").getJsonObject("content").fieldNames())
+      .containsExactly("text/plain; charset=utf-8");
+  }
+
+  @Test
   void should_document_flags_as_strings_enabled_by_presence() {
     JsonArray parameters = spec.getJsonObject("paths")
       .getJsonObject("/blockdiag/{output_format}/{source_encoded}")
@@ -94,6 +105,9 @@ public class OpenApiTest {
     operations(spec).forEach((label, operation) -> {
       if (label.equals("POST /") || !operation.containsKey("tags")) {
         return; // fixed endpoints
+      }
+      if (label.endsWith("/source/{source_encoded}")) {
+        return; // the diagram is not converted, so the options do not apply
       }
       assertThat(operation.getString("description")).as(label).contains("Kroki-Diagram-Options-<name>");
       assertThat(inlineParameters(operation)).as(label).noneMatch(parameter -> "header".equals(parameter.getString("in")));

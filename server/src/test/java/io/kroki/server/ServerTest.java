@@ -98,4 +98,42 @@ class ServerTest {
       .await(5, TimeUnit.SECONDS);
     assertThat(response.statusCode()).isEqualTo(414);
   }
+
+  @Test
+  void http_server_returns_the_diagram_source(Vertx vertx) throws TimeoutException {
+    WebClient client = WebClient.create(vertx);
+    // "source" takes precedence over the output format of the conversion route
+    HttpResponse<String> response = client.get(port, "localhost", "/graphviz/source/eNpLyUwvSizIUHBXqPZIzcnJ17ULzy_KSanlAgB1EAjQ")
+      .as(BodyCodec.string())
+      .send()
+      .await(5, TimeUnit.SECONDS);
+    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.getHeader("Content-Type")).isEqualTo("text/plain; charset=utf-8");
+    assertThat(response.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
+    assertThat(response.body()).isEqualTo("digraph G {Hello->World}");
+  }
+
+  @Test
+  void http_server_returns_the_diagram_source_encoded_with_plantuml(Vertx vertx) throws TimeoutException {
+    WebClient client = WebClient.create(vertx);
+    HttpResponse<String> response = client.get(port, "localhost", "/plantuml/source/SyfFKj2rKt3CoKnELR1Io4ZDoSa70000")
+      .as(BodyCodec.string())
+      .send()
+      .await(5, TimeUnit.SECONDS);
+    assertThat(response.statusCode()).isEqualTo(200);
+    // the PlantUML decoder adds the @startuml/@enduml block when it is missing
+    assertThat(response.body()).isEqualTo("@startuml\nBob -> Alice : hello\n@enduml");
+  }
+
+  @Test
+  void http_server_source_is_not_an_output_format(Vertx vertx) throws TimeoutException {
+    WebClient client = WebClient.create(vertx);
+    HttpResponse<String> response = client.post(port, "localhost", "/graphviz/source")
+      .putHeader("Accept", "application/json")
+      .as(BodyCodec.string())
+      .sendBuffer(io.vertx.core.buffer.Buffer.buffer("digraph G {Hello->World}"))
+      .await(5, TimeUnit.SECONDS);
+    assertThat(response.statusCode()).isEqualTo(400);
+    assertThat(response.body()).contains("Unsupported output format: source");
+  }
 }

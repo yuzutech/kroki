@@ -29,6 +29,8 @@ import java.util.stream.Collectors;
 
 public class DiagramHandler {
 
+  public static final String SOURCE_CONTENT_TYPE = "text/plain; charset=utf-8";
+
   private static final Logger logger = LoggerFactory.getLogger(DiagramHandler.class);
   private final DiagramService service;
   private final Logging logging;
@@ -69,6 +71,24 @@ public class DiagramHandler {
         MultiMap params = request.params();
         JsonObject options = getOptions(new JsonObject(), headers, params);
         convert(routingContext, sourceDecoded, serviceName, fileFormat, options);
+      } catch (DecodeException e) {
+        routingContext.fail(new BadRequestException(e.getMessage(), e, ErrorType.DECODE));
+      }
+    };
+  }
+
+  /**
+   * Returns the diagram source encoded in the URL as plain text, without converting it.
+   */
+  public Handler<RoutingContext> createGetSource() {
+    return routingContext -> {
+      String sourceEncoded = routingContext.request().getParam("source_encoded");
+      try {
+        String sourceDecoded = service.getSourceDecoder().decode(sourceEncoded);
+        HttpServerResponse response = routingContext.response();
+        // the source is user-provided content, a browser must not interpret it as anything other than plain text
+        response.putHeader("X-Content-Type-Options", "nosniff");
+        diagramResponse.end(response, sourceDecoded, SOURCE_CONTENT_TYPE, Buffer.buffer(sourceDecoded));
       } catch (DecodeException e) {
         routingContext.fail(new BadRequestException(e.getMessage(), e, ErrorType.DECODE));
       }
