@@ -360,6 +360,16 @@ In addition, Mermaid's own edge limit (`maxEdges`, 500 by default) is enforced: 
 
 NOTE: For security reasons, `maxTextSize`, `maxEdges`, `securityLevel`, `secure` and `startOnLoad` cannot be overridden per request through query parameters.
 
+=== Mermaid Page Size
+
+The Mermaid container converts a diagram to PNG in a page that is 800 pixels wide and 600 pixels high.
+A diagram that is wider than the page and fits its width (a timeline, for instance) is scaled down to the width of the page.
+You can make the page larger with the following environment variables (value in pixels), at the cost of more memory per conversion:
+
+[horizontal]
+`KROKI_MERMAID_VIEWPORT_WIDTH`:: Width of the page (default: `800`).
+`KROKI_MERMAID_VIEWPORT_HEIGHT`:: Height of the page (default: `600`).
+
 [#mermaid-concurrency-limit]
 === Concurrency Limit
 
