@@ -63,7 +63,19 @@ const tests = [
   { engine: 'lini', file: 'services.lini', options: {}, outputFormat: ['svg'] },
   { engine: 'lini', file: 'services.lini', options: { theme: 'dark' }, outputFormat: ['svg'] },
   { engine: 'lini', file: 'services.lini', options: { static: 'true' }, outputFormat: ['svg'] },
+  { engine: 'd2', file: 'connections.d2', lineEnding: 'cr', options: {}, outputFormat: ['svg'] },
+  { engine: 'dbml', file: 'dbml.dbml', lineEnding: 'cr', options: {}, outputFormat: ['svg'] },
+  { engine: 'nomnoml', file: 'pirate.nomnoml', lineEnding: 'cr', options: {}, outputFormat: ['svg'] },
+  { engine: 'nomnoml', file: 'pirate.nomnoml', lineEnding: 'crlf', options: {}, outputFormat: ['svg'] },
+  { engine: 'pikchr', file: 'sqlite-architecture.pikchr', lineEnding: 'cr', options: {}, outputFormat: ['svg'] },
+  { engine: 'structurizr', file: 'gettingstarted.structurizr', lineEnding: 'cr', options: {}, outputFormat: ['svg'] },
 ]
+
+// the fixtures use LF line endings, the other line endings are generated from them
+const lineEndings = {
+  cr: '\r',
+  crlf: '\r\n'
+}
 
 const mimeType = {
   svg: 'image/svg+xml',
@@ -82,7 +94,10 @@ async function sendRequest (testCase, outputFormat) {
     for (const key in testCase.options) {
       headers[`Kroki-Diagram-Options-${key}`] = testCase.options[key]
     }
-    const body = await fs.readFile(`${__dirname}/diagrams/${testCase.file}`, 'utf8')
+    let body = await fs.readFile(`${__dirname}/diagrams/${testCase.file}`, 'utf8')
+    if (testCase.lineEnding) {
+      body = body.replace(/\r?\n/g, lineEndings[testCase.lineEnding])
+    }
     return fetch(`http://localhost:8000/${testCase.engine}/${outputFormat}`, {
       body: body,
       method: 'POST',
@@ -97,7 +112,8 @@ async function sendRequest (testCase, outputFormat) {
 describe('Diagrams', function () {
   tests.forEach((testCase) => {
     testCase.outputFormat.forEach(outputFormat => {
-      it(`${testCase.engine}/${outputFormat} with options ${JSON.stringify(testCase.options)} should answer with HTTP 200`, async () => {
+      const lineEnding = testCase.lineEnding ? ` and ${testCase.lineEnding.toUpperCase()} line endings` : ''
+      it(`${testCase.engine}/${outputFormat} with options ${JSON.stringify(testCase.options)}${lineEnding} should answer with HTTP 200`, async () => {
         const response = await sendRequest(testCase, outputFormat)
         try {
           deepEqual(response.status, 200, `status code must be 200 but was: ${response.status}`)

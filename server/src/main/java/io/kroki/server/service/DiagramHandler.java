@@ -224,7 +224,9 @@ public class DiagramHandler {
 
   public void convert(RoutingContext routingContext, String sourceDecoded, String serviceName, FileFormat fileFormat, JsonObject options) {
     long start = System.currentTimeMillis();
-    Future<Buffer> result = service.convert(sourceDecoded, serviceName, fileFormat, options);
+    // some diagram libraries only support LF line endings
+    String normalizedSource = sourceDecoded.replace("\r\n", "\n").replace('\r', '\n');
+    Future<Buffer> result = service.convert(normalizedSource, serviceName, fileFormat, options);
     result.onComplete(buffer -> {
       logging.convert(routingContext, start, serviceName, fileFormat);
       if (buffer == null) {
@@ -232,7 +234,7 @@ public class DiagramHandler {
       } else {
         HttpServerResponse response = routingContext.response();
         if (!response.closed()) {
-          diagramResponse.end(response, sourceDecoded, fileFormat, buffer);
+          diagramResponse.end(response, normalizedSource, fileFormat, buffer);
         }
       }
     }, routingContext::fail);
