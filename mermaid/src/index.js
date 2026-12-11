@@ -12,6 +12,7 @@ import {
   Worker
 } from './worker.js'
 import Task from './task.js'
+import { InvalidOptionError } from './config.js'
 import { locateError } from './error-location.js'
 import { closeOnShutdown } from './browser-instance.js'
 
@@ -66,7 +67,7 @@ import { closeOnShutdown } from './browser-instance.js'
                   stacktrace: err.stack
                 }
               })
-            } else if (err instanceof MaxTextSizeError) {
+            } else if (err instanceof MaxTextSizeError || err instanceof InvalidOptionError) {
               return micro.send(res, 400, {
                 error: {
                   message: err.message,
