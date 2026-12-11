@@ -58,6 +58,11 @@ export class Worker {
       process.env.KROKI_MERMAID_PAGE_URL ||
       `file://${path.join(__dirname, '..', 'assets', 'index.html')}`
     this.convertTimeout = process.env.KROKI_MERMAID_CONVERT_TIMEOUT || '10000'
+    // A diagram that fits the page width (useMaxWidth) is scaled down to it.
+    this.viewport = {
+      width: Number(process.env.KROKI_MERMAID_VIEWPORT_WIDTH) || 800,
+      height: Number(process.env.KROKI_MERMAID_VIEWPORT_HEIGHT) || 600
+    }
     // KROKI_MERMAID_MAX_CONCURRENCY (6), KROKI_MERMAID_MAX_QUEUE_SIZE (100) and
     // KROKI_MERMAID_QUEUE_TIMEOUT (30s), see Semaphore in @kroki/browser-instance.
     this.semaphore = createSemaphore({ envPrefix: 'KROKI_MERMAID', maxConcurrency: 6 })
@@ -102,7 +107,7 @@ export class Worker {
       ) {
         updateConfig(mermaidConfig, config)
       }
-      await page.setViewport({ height: 800, width: 600 })
+      await page.setViewport(this.viewport)
       await this._goto(page)
       const evalResult = await this._eval(page, task, mermaidConfig)
       if (evalResult?.error) {
