@@ -15,6 +15,7 @@ versioned entry and uses it as the GitHub release notes.
 
 ### Added
 
+- Mermaid: the size of the page used to convert a diagram to PNG can be set with the `KROKI_MERMAID_VIEWPORT_WIDTH` and `KROKI_MERMAID_VIEWPORT_HEIGHT` environment variables (default: 800x600 pixels), so that wide diagrams are less scaled down ([#2327](https://github.com/yuzutech/kroki/pull/2327))
 - `GET /{diagram_type}/source/{source_encoded}` returns the diagram source encoded in the URL as plain text, without converting the diagram ([#2322](https://github.com/yuzutech/kroki/pull/2322))
 - Nomnoml and WaveDrom: JSON error responses include the `line` and the `column` of a syntax error in the diagram source ([#2317](https://github.com/yuzutech/kroki/pull/2317))
 - Graphviz: JSON error responses include the `line` of a syntax error in the diagram source ([#2312](https://github.com/yuzutech/kroki/pull/2312))
@@ -43,6 +44,7 @@ versioned entry and uses it as the GitHub release notes.
 
 ### Fixed
 
+- Mermaid: the page used to convert a diagram to PNG is now 800 pixels wide and 600 pixels high, as intended, instead of 600 pixels wide and 800 pixels high. Wide diagrams (a timeline, for instance) were scaled down to 600 pixels and looked blurry ([#2327](https://github.com/yuzutech/kroki/pull/2327))
 - Mermaid: a diagram option whose value is a list (written as `[a,b,c]` or as a JSON array) no longer fails with a `500` error. A list that is neither a plain `[a,b,c]` list nor a JSON array of strings, numbers or booleans is rejected with a `400` error that explains how to write it. Note that Mermaid currently appends the items to its default list instead of replacing it ([mermaid#9133](https://github.com/mermaid-js/mermaid/issues/9133)). Boolean values are now case-insensitive (`True` used to be read as `false`) ([#2323](https://github.com/yuzutech/kroki/pull/2323))
 - A diagram that uses CRLF or CR line endings is no longer rejected by the diagram libraries that only support LF (CRLF with nomnoml, CR with D2, DBML, nomnoml, Pikchr and Structurizr). Line endings are now normalized to LF before rendering ([#2326](https://github.com/yuzutech/kroki/pull/2326))
 - Graphviz: error messages no longer include the partial image (binary data for a PNG) written by `dot` before it failed ([#2312](https://github.com/yuzutech/kroki/pull/2312))
