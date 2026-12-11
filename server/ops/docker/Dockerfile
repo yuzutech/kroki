@@ -31,13 +31,15 @@ COPY --from=vega deno.json deno.lock /app/
 
 WORKDIR /app
 
+# --allow-ffi is required to load the native addon of canvas, the binary revokes it before it parses a specification (see vega/src/sandbox.js).
+# --no-prompt makes sure that a revoked (or missing) permission cannot be granted again.
 ARG TARGETARCH
 RUN case "${TARGETARCH}" in \
     "amd64") ARCH="x86_64" ;; \
     "arm64") ARCH="aarch64" ;; \
     *) echo "Unsupported arch: ${TARGETARCH}" && exit 1 ;; \
     esac && \
-    deno compile --quiet --target="${ARCH}-unknown-linux-gnu" --include=node_modules --node-modules-dir=auto --allow-ffi --output "app.bin" ./src/main.ts && \
+    deno compile --quiet --target="${ARCH}-unknown-linux-gnu" --include=node_modules --node-modules-dir=auto --allow-ffi --no-prompt --output "app.bin" ./src/main.ts && \
     ls -lh app.bin
 
 ## DBML

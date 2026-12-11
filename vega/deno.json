@@ -1,6 +1,6 @@
 {
   "tasks": {
-    "dev": "deno run --watch --allow-ffi ./src/main.ts",
+    "dev": "deno run --watch --allow-ffi --no-prompt ./src/main.ts",
     "test": "deno test --allow-ffi --allow-read"
   },
   "nodeModulesDir": "auto",

@@ -33,6 +33,10 @@ versioned entry and uses it as the GitHub release notes.
 - D2: in `UNSAFE` mode, icons and images hosted on a private, loopback or link-local address are no longer fetched unless the `D2_ALLOW_PRIVATE_NETWORK` environment variable is set to `1`. ([#2308](https://github.com/yuzutech/kroki/pull/2308))
 - D2: error messages no longer include the partially rendered SVG. ([#2308](https://github.com/yuzutech/kroki/pull/2308))
 
+### Security
+
+- Prevent Vega and Vega-Lite diagrams from executing arbitrary commands on the server (unauthenticated remote code execution). Vega 6.4.0 has an expression sandbox escape that lets a specification run arbitrary JavaScript in the `vega` process. The `vega` binary has no access to the file system, the network or subprocesses, but it was compiled with `--allow-ffi` (required to load the native addon of `canvas`), so the script could open the libc with `Deno.dlopen` and call `system()`. The binary now revokes the FFI permission once the addon is loaded, before it parses the specification, and is compiled with `--no-prompt` so the permission cannot be granted again ([GHSA-v656-2g75-x455](https://github.com/yuzutech/kroki/security/advisories/GHSA-v656-2g75-x455))
+
 ### Fixed
 
 - Graphviz: error messages no longer include the partial image (binary data for a PNG) written by `dot` before it failed ([#2312](https://github.com/yuzutech/kroki/pull/2312))

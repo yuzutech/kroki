@@ -1,4 +1,5 @@
 import { convert as convertVega } from "./convert.js";
+import { dropFfiPermission } from "./sandbox.js";
 import { parseArgs } from "@std/parse-args";
 import { stdin, stdout } from "node:process";
 import pkg from "../deno.json" with { type: "json" };
@@ -15,6 +16,8 @@ async function convert() {
     return;
   }
   try {
+    // must be called before the (untrusted) specification is parsed
+    await dropFfiPermission();
     const result = await convertVega(source, {
       specFormat,
       safeMode,
