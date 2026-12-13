@@ -14,6 +14,7 @@ versioned entry and uses it as the GitHub release notes.
 ### Security
 
 - Prevent diagrams.net diagrams from executing arbitrary JavaScript in the headless browser of the `kroki-diagramsnet` companion and from reading the files of its container. The draw.io codec no longer decodes the fields that reach the prototype chain (`__proto__`, `constructor`, `prototype`), and the export page no longer evaluates the scripts of a shape library on demand, the shapes are loaded upfront instead. In the Mermaid, BPMN and diagrams.net companions, a page served from `file://` can now only request the files of its own directory unless the safe mode is `unsafe`, it could previously request any file readable by the companion ([GHSA-f7pc-7m8x-4w8m](https://github.com/yuzutech/kroki/security/advisories/GHSA-f7pc-7m8x-4w8m))
+- PlantUML: the `theme` option is now rejected with a `400` status unless it is a theme name (letters, digits, hyphens, underscores and dots). A value with a line break could previously add directives such as `!include` to the diagram source after it was sanitized, which bypassed the safe mode and `KROKI_PLANTUML_INCLUDE_WHITELIST` ([GHSA-559w-4jv3-qqf9](https://github.com/yuzutech/kroki/security/advisories/GHSA-559w-4jv3-qqf9))
 
 ## [0.38.0] - 2026-12-11
 

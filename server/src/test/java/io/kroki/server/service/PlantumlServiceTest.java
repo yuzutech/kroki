@@ -750,6 +750,42 @@ public class PlantumlServiceTest {
       .matchesSnapshot(expectedFileName);
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "plain\n!include /etc/hostname",
+    "plain\r\n!include /etc/hostname",
+    "plain from /etc",
+    "plain $1",
+    "plain\\",
+    "../plain",
+    "-version",
+    "<C4/C4>"
+  })
+  void should_reject_a_theme_that_is_not_a_name(String theme) {
+    JsonObject options = new JsonObject().put("theme", theme);
+    assertThatThrownBy(() -> plantumlCommand.convert("@startuml\nBob->Alice:hello\n@enduml", FileFormat.SVG, options))
+      .isInstanceOf(BadRequestException.class)
+      .hasMessageStartingWith("Option theme must be the name of a PlantUML theme");
+  }
+
+  @Test
+  void should_fail_the_conversion_when_the_theme_is_not_a_name(Vertx vertx, VertxTestContext testContext) {
+    Plantuml plantuml = new Plantuml(vertx, new JsonObject().put("KROKI_SAFE_MODE", "secure"));
+    JsonObject options = new JsonObject().put("theme", "plain\n!include /etc/hostname");
+    plantuml.convert("@startuml\nBob->Alice:hello\n@enduml", "plantuml", FileFormat.SVG, options)
+      .onComplete(testContext.failing(e -> testContext.verify(() -> {
+        assertThat(e).isInstanceOf(BadRequestException.class);
+        testContext.completeNow();
+      })));
+  }
+
+  @Test
+  void should_ignore_a_blank_theme() {
+    assertThat(PlantumlCommand.themeName(new JsonObject().put("theme", "  "))).isNull();
+    assertThat(PlantumlCommand.themeName(new JsonObject())).isNull();
+    assertThat(PlantumlCommand.themeName(new JsonObject().put("theme", " cerulean-outline "))).isEqualTo("cerulean-outline");
+  }
+
   @Test
   void should_include_awslib() throws IOException, InterruptedException {
     String diagram = "!include <awslib/AWSCommon>\n" +

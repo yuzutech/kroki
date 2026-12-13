@@ -198,6 +198,12 @@ public class Plantuml implements DiagramService {
 
   @Override
   public Future<Buffer> convert(String sourceDecoded, String serviceName, FileFormat fileFormat, JsonObject options) {
+    final String theme;
+    try {
+      theme = PlantumlCommand.themeName(options);
+    } catch (BadRequestException e) {
+      return Future.failedFuture(e);
+    }
     String source;
     // line in the diagram source (1-based) of each line sent to PlantUML, 0 for a line added by Kroki
     List<Integer> sourceLines = new ArrayList<>();
@@ -223,7 +229,7 @@ public class Plantuml implements DiagramService {
     } else {
       // ...otherwise, continue with PlantUML
       return vertx.executeBlocking(() -> {
-        String sourceWithTheme = withTheme(primeSource, PlantumlCommand.THEME.get(options), sourceLines);
+        String sourceWithTheme = withTheme(primeSource, theme, sourceLines);
         try {
           byte[] data = this.plantumlCommand.convert(sourceWithTheme, fileFormat, options);
           return Buffer.buffer(data);
@@ -255,13 +261,17 @@ public class Plantuml implements DiagramService {
     return withDelimiter(source);
   }
 
+  /**
+   * Add a !theme directive to the diagram source.
+   * The source is already sanitized, so the theme must be a validated name (see {@link PlantumlCommand#themeName(JsonObject)}).
+   */
   static String withTheme(String source, String theme, List<Integer> sourceLines) {
     if (theme != null && !theme.trim().isEmpty()) {
       // add !theme directive just after the @start directive
       Matcher startBlockMatcher = START_BLOCK_RX.matcher(source);
       if (startBlockMatcher.find()) {
         sourceLines.add(1, 0);
-        return startBlockMatcher.replaceAll("$1!theme " + theme + "\n");
+        return startBlockMatcher.replaceFirst("$1" + Matcher.quoteReplacement("!theme " + theme + "\n"));
       }
     }
     return source;

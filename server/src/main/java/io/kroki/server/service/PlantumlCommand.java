@@ -2,6 +2,7 @@ package io.kroki.server.service;
 
 import io.kroki.server.action.CommandStatusHandler;
 import io.kroki.server.action.Commander;
+import io.kroki.server.error.BadRequestException;
 import io.kroki.server.error.DiagramException;
 import io.kroki.server.format.FileFormat;
 import io.kroki.server.option.DiagramOption;
@@ -25,6 +26,11 @@ public class PlantumlCommand {
   private static final Pattern ERROR_MESSAGE_RX = Pattern.compile(".*ERROR\\n(?<lineNumber>[0-9]+)\\n(?<cause>[^\\n]+)\\n.*", Pattern.MULTILINE | Pattern.DOTALL);
 
   static final DiagramOption THEME = DiagramOption.value("theme", "Name of a PlantUML theme, for instance cerulean.");
+  /**
+   * A theme name is written as is in the diagram source (!theme directive) and on the command line (-theme),
+   * so it must not contain a line break, a space or any character that has a meaning for PlantUML.
+   */
+  private static final Pattern THEME_NAME_RX = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.-]*");
   private static final DiagramOption NO_METADATA = DiagramOption.flag("no-metadata", "Do not save the source of the diagram in the metadata of the generated SVG or PNG.");
 
   private final String binPath;
@@ -126,8 +132,8 @@ public class PlantumlCommand {
     commands.add("-t" + (format == FileFormat.BASE64 ? FileFormat.PNG.getName() : format.getName()));
     commands.add("-timeout");
     commands.add(String.valueOf(this.convertTimeout.timeUnit().toSeconds(this.convertTimeout.duration())));
-    String theme = THEME.get(options);
-    if (theme != null && !theme.isBlank()) {
+    String theme = themeName(options);
+    if (theme != null) {
       commands.add("-theme");
       commands.add(theme);
     }
@@ -135,5 +141,23 @@ public class PlantumlCommand {
       commands.add("-nometadata");
     }
     return commands;
+  }
+
+  /**
+   * Get the name of the theme from the diagram options.
+   *
+   * @return the name of the theme, {@code null} when the option is absent or blank
+   * @throws BadRequestException when the value is not a theme name
+   */
+  static String themeName(JsonObject options) {
+    String theme = THEME.get(options);
+    if (theme == null || theme.isBlank()) {
+      return null;
+    }
+    theme = theme.trim();
+    if (!THEME_NAME_RX.matcher(theme).matches()) {
+      throw new BadRequestException("Option theme must be the name of a PlantUML theme, it can only contain letters, digits, hyphens, underscores and dots.");
+    }
+    return theme;
   }
 }
