@@ -67,6 +67,7 @@ export class Worker {
       await applyNetworkPolicy(page, { pageUrl: this.pageUrl, safeMode: task.safeMode })
       await page.setViewport({ height: 800, width: 600 })
       await this._goto(page)
+      await this._harden(page)
       const evalResult = await this._eval(page, task)
       if (task.isPng) {
         return await toPNG(page, evalResult)
@@ -144,6 +145,36 @@ export class Worker {
    */
   async _goto(page) {
     return await page.goto(this.pageUrl)
+  }
+
+  /**
+   * Hardens the draw.io export page before it decodes the diagram.
+   *
+   * Done from here, and not in the assets, because import.sh overwrites them
+   * with the upstream files on every draw.io update.
+   *
+   * @param {Page} page
+   * @returns {Promise<void>}
+   * @private
+   */
+  async _harden(page) {
+    await page.evaluate(() => {
+      /* global mxStencilRegistry, mxObjectCodec */
+      // By default, the first use of a shape evaluates the scripts listed for
+      // its library in mxStencilRegistry.libraries. The shapes are loaded
+      // upfront instead (see below), as the draw.io application does, so the
+      // page never has to evaluate a script chosen at render time.
+      mxStencilRegistry.allowEval = false
+      // The codec copies the attributes and the children of the XML onto the
+      // decoded object, under the name given by the diagram. These names would
+      // reach the prototype chain instead of the object.
+      const forbiddenFields = ['__proto__', 'constructor', 'prototype']
+      const isExcluded = mxObjectCodec.prototype.isExcluded
+      mxObjectCodec.prototype.isExcluded = function (obj, attr, ...args) {
+        return forbiddenFields.includes(attr) || isExcluded.call(this, obj, attr, ...args)
+      }
+    })
+    await page.addScriptTag({ url: new URL('js/shapes-14-6-5.min.js', this.pageUrl).href })
   }
 
   /**

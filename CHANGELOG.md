@@ -11,6 +11,10 @@ versioned entry and uses it as the GitHub release notes.
 
 ## [Unreleased]
 
+### Security
+
+- Prevent diagrams.net diagrams from executing arbitrary JavaScript in the headless browser of the `kroki-diagramsnet` companion and from reading the files of its container. The draw.io codec no longer decodes the fields that reach the prototype chain (`__proto__`, `constructor`, `prototype`), and the export page no longer evaluates the scripts of a shape library on demand, the shapes are loaded upfront instead. In the Mermaid, BPMN and diagrams.net companions, a page served from `file://` can now only request the files of its own directory unless the safe mode is `unsafe`, it could previously request any file readable by the companion ([GHSA-f7pc-7m8x-4w8m](https://github.com/yuzutech/kroki/security/advisories/GHSA-f7pc-7m8x-4w8m))
+
 ## [0.38.0] - 2026-12-11
 
 ### Added
