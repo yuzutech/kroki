@@ -362,13 +362,20 @@ NOTE: For security reasons, `maxTextSize`, `maxEdges`, `securityLevel`, `secure`
 
 === Mermaid Page Size
 
-The Mermaid container converts a diagram to PNG in a page that is 800 pixels wide and 600 pixels high.
-A diagram that is wider than the page and fits its width (a timeline, for instance) is scaled down to the width of the page.
+The Mermaid container converts a diagram in a page that is 800 pixels wide and 600 pixels high.
+The size of the page affects two kinds of diagrams:
+
+* A diagram that is wider than the page and fits its width (a timeline, for instance) is scaled down to the width of the page when it is converted to PNG.
+* A diagram that reads the width of the page to lay itself out (a Gantt chart, for instance) is as wide as the page, in SVG as well as in PNG.
+
 You can make the page larger with the following environment variables (value in pixels), at the cost of more memory per conversion:
 
 [horizontal]
 `KROKI_MERMAID_VIEWPORT_WIDTH`:: Width of the page (default: `800`).
 `KROKI_MERMAID_VIEWPORT_HEIGHT`:: Height of the page (default: `600`).
+
+Both values must be integers between `1` and `8192`.
+A value outside this range is ignored with a warning in the logs, and the default is used instead.
 
 [#mermaid-concurrency-limit]
 === Concurrency Limit
