@@ -49,6 +49,34 @@ export class ScreenshotError extends Error {
   }
 }
 
+// Every page is laid out at the size of the viewport, and up to KROKI_MERMAID_MAX_CONCURRENCY
+// pages are open at the same time.
+const MAX_VIEWPORT_SIZE = 8192
+
+/**
+ * Reads the width or the height of the page from an environment variable.
+ * The browser rejects a size that is not a positive integer, which would make every conversion
+ * fail, so an invalid value is reported once at startup and the default is used instead.
+ *
+ * @param {string} name - name of the environment variable
+ * @param {number} defaultValue - size in pixels when the variable is unset or invalid
+ * @returns {number} size in pixels
+ */
+function readViewportSize(name, defaultValue) {
+  const value = process.env[name]
+  if (value === undefined || value.trim() === '') {
+    return defaultValue
+  }
+  const size = Number(value)
+  if (Number.isInteger(size) && size >= 1 && size <= MAX_VIEWPORT_SIZE) {
+    return size
+  }
+  logger.warn(
+    `Ignoring ${name}=${value}, the value must be an integer between 1 and ${MAX_VIEWPORT_SIZE}. Using ${defaultValue} instead.`
+  )
+  return defaultValue
+}
+
 // Re-exported for index.js, which maps it to a 503.
 export { QueueFullError }
 
@@ -58,10 +86,11 @@ export class Worker {
       process.env.KROKI_MERMAID_PAGE_URL ||
       `file://${path.join(__dirname, '..', 'assets', 'index.html')}`
     this.convertTimeout = process.env.KROKI_MERMAID_CONVERT_TIMEOUT || '10000'
-    // A diagram that fits the page width (useMaxWidth) is scaled down to it.
+    // A diagram that fits the page width (useMaxWidth) is scaled down to it, and a diagram that
+    // reads the page width to lay itself out (gantt) is as wide as the page, in SVG as well as in PNG.
     this.viewport = {
-      width: Number(process.env.KROKI_MERMAID_VIEWPORT_WIDTH) || 800,
-      height: Number(process.env.KROKI_MERMAID_VIEWPORT_HEIGHT) || 600
+      width: readViewportSize('KROKI_MERMAID_VIEWPORT_WIDTH', 800),
+      height: readViewportSize('KROKI_MERMAID_VIEWPORT_HEIGHT', 600)
     }
     // KROKI_MERMAID_MAX_CONCURRENCY (6), KROKI_MERMAID_MAX_QUEUE_SIZE (100) and
     // KROKI_MERMAID_QUEUE_TIMEOUT (30s), see Semaphore in @kroki/browser-instance.

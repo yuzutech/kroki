@@ -47,4 +47,28 @@ describe('#viewport', function () {
       delete process.env.KROKI_MERMAID_VIEWPORT_HEIGHT
     }
   })
+
+  for (const value of ['-1', '0', '1600.5', '8193', '100000', 'wide', '1600px', 'Infinity']) {
+    it(`should use the default width and height when the environment variables are set to ${value}`, async function () {
+      process.env.KROKI_MERMAID_VIEWPORT_WIDTH = value
+      process.env.KROKI_MERMAID_VIEWPORT_HEIGHT = value
+      try {
+        deepEqual(await getViewport(new Worker()), { width: 800, height: 600 })
+      } finally {
+        delete process.env.KROKI_MERMAID_VIEWPORT_WIDTH
+        delete process.env.KROKI_MERMAID_VIEWPORT_HEIGHT
+      }
+    })
+  }
+
+  it('should accept the largest width and height', async function () {
+    process.env.KROKI_MERMAID_VIEWPORT_WIDTH = '8192'
+    process.env.KROKI_MERMAID_VIEWPORT_HEIGHT = '8192'
+    try {
+      deepEqual(await getViewport(new Worker()), { width: 8192, height: 8192 })
+    } finally {
+      delete process.env.KROKI_MERMAID_VIEWPORT_WIDTH
+      delete process.env.KROKI_MERMAID_VIEWPORT_HEIGHT
+    }
+  })
 })
