@@ -57,7 +57,7 @@ public class Plantuml implements DiagramService {
    * @see <a href="https://plantuml.com/preprocessing">PlantUML Preprocessing</a>
    */
   public static final Pattern INCLUDE_RX = Pattern.compile("^\\s*!include(?:url|sub)?\\s+(?<path>(?:(?<=\\\\)[ ]|[^ ])+)(.*)");
-  private static final Pattern STARTDITAA_BLOCK_RX = Pattern.compile("(?:^| +)@startditaa(?<opts>\\s\\S*)\\n(?<source>.*?) *@endditaa", Pattern.MULTILINE | Pattern.DOTALL);
+  private static final Pattern STARTDITAA_BLOCK_RX = Pattern.compile("(?:^| +)@startditaa(?<opts>[ \\t]\\S*)?\\n(?<source>.*?) *@endditaa", Pattern.MULTILINE | Pattern.DOTALL);
   private static final Pattern DITAA_KEYWORD_BOCK_RX = Pattern.compile("@startuml(:?\\s*)(?:^| +)ditaa(?:(?:\\((?<opts>[^)]*)\\))?| *)\\n(?<source>.*?) *@end(?:ditaa|uml)", Pattern.MULTILINE | Pattern.DOTALL);
   private static final Pattern START_BLOCK_RX = Pattern.compile("^(@start.*\\n)");
   private static final Pattern START_LINE_RX = Pattern.compile("^\\s*@start", Pattern.MULTILINE);
@@ -221,11 +221,7 @@ public class Plantuml implements DiagramService {
     if (ditaaContext != null) {
       logging.reroute("plantuml", "ditaa", ditaaContext.getSource(), fileFormat);
       // found a ditaa context, delegate to the optimized ditaa service
-      return vertx.executeBlocking(() -> {
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        ditaaCommand.convert(ditaaContext.getSource(), fileFormat, options);
-        return Buffer.buffer(outputStream.toByteArray());
-      });
+      return vertx.executeBlocking(() -> Buffer.buffer(ditaaCommand.convert(ditaaContext.getSource(), fileFormat, options)));
     } else {
       // ...otherwise, continue with PlantUML
       return vertx.executeBlocking(() -> {
