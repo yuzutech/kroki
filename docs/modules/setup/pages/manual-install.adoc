@@ -15,13 +15,14 @@ On this page, you'll learn:
 
 You can download the latest _standalone executable jar_ from the GitHub {uri-gh-releases}[releases page].
 
-Once you've downloaded the _jar_ file, open a terminal and type:
+The file is named `kroki-standalone-server-v<version>.jar`.
+Once you've downloaded the _jar_ file, open a terminal and type (the commands on this page assume that you renamed it to `kroki-server.jar`):
 
 [source,java-cli]
 java -jar kroki-server.jar
 
 The above command will start a web server on port `8000`.
-You can change the port using an environment variable, or a Java system property named `KROKI_PORT`.
+You can change the host and the port using an environment variable, or a Java system property, named `KROKI_LISTEN` (see xref:configuration.adoc#_server_listening[Server Listening]).
 
 [IMPORTANT]
 ====
