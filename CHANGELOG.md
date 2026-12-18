@@ -11,6 +11,11 @@ versioned entry and uses it as the GitHub release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- diagrams.net: the `kroki-diagramsnet` container now reads the port it listens on from `KROKI_DIAGRAMSNET_PORT`, the name used everywhere else. The former name, `KROKI_DIAGRAMNET_PORT` (without an "S"), still works ([#2330](https://github.com/yuzutech/kroki/pull/2330))
+- Documentation: the configuration page now matches the code. It gave the wrong default for the delegate connection pool size (10, not 5), for the Excalidraw assets (bundled in the container, not loaded from a CDN) and for the binary paths, and described `KROKI_CONVERT_TIMEOUT` as a timeout for Java libraries although it only applies to PlantUML. It also documents the settings that were missing (`KROKI_DIAGRAMSNET_HOST`, `KROKI_DIAGRAMSNET_PORT`, `KROKI_BLOCKDIAG_BIN_PATH`, `KROKI_WIREVIZ_BIN_PATH`, `KROKI_BPMN_PROTOCOL_TIMEOUT`, `KROKI_BPMN_CONVERT_TIMEOUT`, `KROKI_DIAGRAMSNET_CONVERT_TIMEOUT`, `KROKI_COMMAND_READ_STDOUT_TIMEOUT`, `KROKI_COMMAND_READ_STDERR_TIMEOUT`, `KROKI_DISPLAY_EXCEPTION_DETAILS`) and the TikZ safe mode ([#2330](https://github.com/yuzutech/kroki/pull/2330))
+
 ### Security
 
 - Prevent diagrams.net diagrams from executing arbitrary JavaScript in the headless browser of the `kroki-diagramsnet` companion and from reading the files of its container. The draw.io codec no longer decodes the fields that reach the prototype chain (`__proto__`, `constructor`, `prototype`), and the export page no longer evaluates the scripts of a shape library on demand, the shapes are loaded upfront instead. In the Mermaid, BPMN and diagrams.net companions, a page served from `file://` can now only request the files of its own directory unless the safe mode is `unsafe`, it could previously request any file readable by the companion ([GHSA-f7pc-7m8x-4w8m](https://github.com/yuzutech/kroki/security/advisories/GHSA-f7pc-7m8x-4w8m))
