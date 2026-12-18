@@ -98,7 +98,8 @@ import { QueueFullError, SyntaxError, TimeoutError, Worker } from './worker.js'
   )
   // Let in-flight conversions finish on SIGTERM (see @kroki/browser-instance).
   closeOnShutdown(server)
-  server.listen(process.env.KROKI_DIAGRAMNET_PORT ?? 8005)
+  // KROKI_DIAGRAMNET_PORT (without an "S") is the former name of the variable, kept for compatibility.
+  server.listen(process.env.KROKI_DIAGRAMSNET_PORT ?? process.env.KROKI_DIAGRAMNET_PORT ?? 8005)
 })().catch(err => {
   logger.error({ err }, 'Unable to start the service')
   process.exit(1)
