@@ -59,17 +59,37 @@ With flag set, option takes effect.
 * `everglade-green` (`104`)
 * `buttered-toast` (`105`)
 * `dark-mauve` (`200`)
+* `dark-flagship-terrastruct` (`201`)
 * `terminal` (`300`)
 * `terminal-grayscale` (`301`)
+* `origami` (`302`)
+* `c4` (`303`)
 
 |See: https://d2lang.com/tour/themes/
 
+|dark-theme
+|Same values as `theme`
+|Theme used when the browser is in dark mode.
+
 |layout
 |
-* `dagre` (default)
+* `dagre`
 * `elk`
 * `tala`
-|Use an alternate layout engine: https://d2lang.com/tour/layouts/
+|Use an alternate layout engine: https://d2lang.com/tour/layouts/ +
+When the option is missing, the layout engine set in the diagram (`d2-config`) is used, `dagre` otherwise.
+
+|pad
+|_integer_
+|Padding, in pixels, around the rendered diagram.
+
+|scale
+|_number_
+|Scale factor of the rendered diagram.
+
+|animate-interval
+|_integer_
+|Interval, in milliseconds, between the frames of an animated diagram.
 
 |sketch
 |_flag_ +
@@ -100,7 +120,7 @@ empty string ("")
 |scale
 |_double_ +
 *`1.0`*
-|A natural number that determines the size of the rendered image. The units are fractions of the default size (2.5 renders 1.5 times biggerthan the default)
+|A natural number that determines the size of the rendered image. The units are fractions of the default size (2.5 renders 1.5 times bigger than the default)
 
 |no-shadows
 |_any_ +
@@ -156,6 +176,7 @@ Goat treats only these as graphics; ASCII characters regarded by Markdeep as
 coding for graphics are treated as ordinary text.
 
 |===
+
 == GraphViz
 
 [cols="1m,1a,2a",opts="header"]
@@ -165,18 +186,15 @@ coding for graphics are treated as ordinary text.
 |Description
 
 |graph-attribute-+{name}+
-|_any_ +
-*`true`*
+|_any_
 |Set a graph attribute: https://graphviz.org/doc/info/command.html#-G
 
 |node-attribute-+{name}+
-|_any_ +
-*`true`*
+|_any_
 |Set a default node attribute: https://graphviz.org/doc/info/command.html#-N
 
 |edge-attribute-+{name}+
-|_any_ +
-*`true`*
+|_any_
 |Set a default edge attribute: https://graphviz.org/doc/info/command.html#-E
 
 |layout
@@ -238,6 +256,7 @@ Please note that diagram options in Kroki are case-insensitive, so the following
 For security reasons, the following options are not available:
 
 - `maxTextSize`
+- `maxEdges`
 - `securityLevel`
 - `secure`
 - `startOnLoad`
@@ -299,7 +318,8 @@ You can select a layout engine using the `layout` diagram option (e.g., `layout=
 - `superhero`
 - `united`
 
-|Use a specific theme (it will prepend the `!theme` directive in your diagram)
+|Use a specific theme (the `!theme` directive is added to your diagram). +
+The value must be a theme name, made of letters, digits, hyphens, underscores and dots. Any other value is rejected with a `400` error.
 
 |no-metadata
 |_flag_ +
