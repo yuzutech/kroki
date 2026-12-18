@@ -144,6 +144,11 @@ NOTE: If you install Kroki manually, use the official https://github.com/d2lang/
 Unless Kroki is running in `UNSAFE` mode, Lini runs with its `--no-fs` flag and never reads a file.
 An image (`|image|`) can only point at a URL or a `data:` URI: a local file path is an error, and the `theme` option only accepts the built-in themes.
 
+=== TikZ
+
+While running in `SECURE` mode, TeX can only read and write files in the temporary directory of the conversion. An absolute path or a path that contains `..` is rejected.
+PostScript specials are disabled, regardless of the safe mode.
+
 === Mermaid, diagrams.net, Excalidraw and BPMN
 
 These companion services render diagrams in a headless Chromium instance.
@@ -202,23 +207,27 @@ By default, Kroki will locate these binaries in the `PATH` environment variable.
 If you have installed a diagram library whose executable is not in the `PATH`,
 you can override its location manually using an environment variable or a Java system property:
 
-`KROKI_BYTEFIELD_BIN_PATH`:: Path to the `bytefield-svg` binary (defaults: `/usr/bin/bytefield`)
-`KROKI_D2_BIN_PATH`:: Path to `d2` binary (defaults: `/usr/bin/d2`)
-`KROKI_DBML_BIN_PATH`:: Path to `dbml` binary (defaults: `/usr/bin/dbml`)
-`KROKI_DITAA_BIN_PATH`:: Path to `ditaa` binary (defaults: `/usr/bin/ditaa`)
-`KROKI_DOT_BIN_PATH`:: Path to `dot` binary (defaults: `/usr/bin/dot`)
-`KROKI_ERD_BIN_PATH`:: Path to `erd` binary (defaults: `/usr/bin/erd`)
-`KROKI_GOAT_BIN_PATH`:: Path to `goat` binary (defaults: `/usr/bin/goat`)
-`KROKI_LINI_BIN_PATH`:: Path to `lini` binary (defaults: `/usr/bin/lini`)
-`KROKI_NOMNOML_BIN_PATH`:: Path to `nomnoml` binary (defaults: `/usr/bin/nomnoml`)
-`KROKI_PIKCHR_BIN_PATH`:: Path to `pikchr` binary (defaults: `/usr/bin/pikchr`)
-`KROKI_PLANTUML_BIN_PATH`:: Path to `plantuml` binary (defaults: `/usr/bin/plantuml`)
-`KROKI_SVGBOB_BIN_PATH`:: Path to `svgbob` binary (defaults: `/usr/bin/svgbob`)
-`KROKI_SYMBOLATOR_BIN_PATH`:: Path to `symbolator` binary (defaults: `/usr/bin/symbolator`)
-`KROKI_TIKZ2SVG_BIN_PATH`:: Path to `tikz2svg` binary (defaults: `/usr/bin/tikz2svg`)
-`KROKI_UMLET_BIN_PATH`:: Path to `umlet` binary (defaults: `/usr/bin/umlet`)
-`KROKI_VEGA_BIN_PATH`:: Path to `vega` binary which supports both Vega and Vega-Lite grammar (defaults: `/usr/bin/vega`)
-`KROKI_WAVEDROM_BIN_PATH`:: Path to `wavedrom` binary (defaults: `/usr/bin/wavedrom`)
+`KROKI_BLOCKDIAG_BIN_PATH`:: Path to the `blockdiag` binary, used for BlockDiag, SeqDiag, ActDiag, NwDiag, PacketDiag and RackDiag (default: `blockdiag`)
+`KROKI_BYTEFIELD_BIN_PATH`:: Path to the `bytefield-svg` binary (default: `bytefield-svg`)
+`KROKI_D2_BIN_PATH`:: Path to `d2` binary (default: `d2`)
+`KROKI_DBML_BIN_PATH`:: Path to `dbml` binary (default: `dbml`)
+`KROKI_DITAA_BIN_PATH`:: Path to `ditaa` binary (default: `ditaa`)
+`KROKI_DOT_BIN_PATH`:: Path to `dot` binary (default: `dot`)
+`KROKI_ERD_BIN_PATH`:: Path to `erd` binary (default: `erd`)
+`KROKI_GOAT_BIN_PATH`:: Path to `goat` binary (default: `goat`)
+`KROKI_LINI_BIN_PATH`:: Path to `lini` binary (default: `lini`)
+`KROKI_NOMNOML_BIN_PATH`:: Path to `nomnoml` binary (default: `nomnoml`)
+`KROKI_PIKCHR_BIN_PATH`:: Path to `pikchr` binary (default: `pikchr`)
+`KROKI_PLANTUML_BIN_PATH`:: Path to `plantuml` binary (default: `plantuml`)
+`KROKI_SVGBOB_BIN_PATH`:: Path to `svgbob` binary (default: `svgbob`)
+`KROKI_SYMBOLATOR_BIN_PATH`:: Path to `symbolator` binary (default: `symbolator`)
+`KROKI_TIKZ2SVG_BIN_PATH`:: Path to `tikz2svg` binary (default: `tikz2svg`)
+`KROKI_UMLET_BIN_PATH`:: Path to `umlet` binary (default: `umlet`)
+`KROKI_VEGA_BIN_PATH`:: Path to `vega` binary which supports both Vega and Vega-Lite grammar (default: `vega`)
+`KROKI_WAVEDROM_BIN_PATH`:: Path to `wavedrom` binary (default: `wavedrom`)
+`KROKI_WIREVIZ_BIN_PATH`:: Path to `wireviz` binary (default: `wireviz`)
+
+NOTE: The `yuzutech/kroki` Docker image sets most of these variables to the absolute path of the binary (for instance, `KROKI_DOT_BIN_PATH=/usr/bin/dot`).
 
 For instance, if `dot` is located at [.path]_/path/to/dot_, you can configure the path using a system property:
 
@@ -253,10 +262,20 @@ KROKI_COMMAND_TIMEOUT=4000ms # <3>
 <2> 1 minute
 <3> 4 seconds in milliseconds
 
+Once the binary has exited, or once the command timeout has elapsed, Kroki waits for the end of its standard output and of its standard error.
+By default, it waits at most 2 seconds for each of them.
+You can adjust these timeouts, using the same format, with the `KROKI_COMMAND_READ_STDOUT_TIMEOUT` and `KROKI_COMMAND_READ_STDERR_TIMEOUT` environment variables.
+
 == Convert Timeout
 
-By default, Kroki will wait at most 20 seconds when calling a Java library to convert a diagram.
-In most scenarios, 20 seconds is more than enough but, if needed, you can adjust the timeout using the `KROKI_CONVERT_TIMEOUT` environment variable.
+`KROKI_CONVERT_TIMEOUT` is the timeout given to PlantUML (the `-timeout` option of the `plantuml` binary) to convert a diagram. It defaults to 20 seconds.
+It applies to PlantUML, C4 PlantUML and Structurizr diagrams.
+
+[IMPORTANT]
+====
+The `plantuml` binary is also subject to the <<Command Timeout>>, which stops it after 5 seconds by default.
+A convert timeout longer than the command timeout has no effect, so raise `KROKI_COMMAND_TIMEOUT` as well if PlantUML needs more time.
+====
 
 The expected format is a duration with a time unit:
 
@@ -308,7 +327,7 @@ Keep `KROKI_DELEGATE_TIMEOUT_MS` slightly higher so the companion's structured e
 == Delegate Connection Pool Size
 
 The main server keeps a pool of HTTP connections open to each companion container, reused across requests.
-By default, up to 5 connections are kept per companion.
+By default, up to 10 connections are kept per companion.
 
 If a companion is degraded (for instance, Mermaid's Chromium instance restarting after a crash), in-flight requests can hold their connection for as long as `KROKI_DELEGATE_TIMEOUT_MS`.
 Once every pooled connection is in that state, further requests cannot even acquire one and fail with a `"...exceeded when getting a connection"` timeout, even though the companion itself is not actually overloaded.
@@ -324,7 +343,7 @@ TIP: For Mermaid, keep this at or above `KROKI_MERMAID_MAX_CONCURRENCY` (see xre
 
 == Companion Browser
 
-Mermaid, Excalidraw and diagrams.net render diagrams in a headless Chromium instance driven over the Chrome DevTools Protocol (CDP).
+Mermaid, BPMN, Excalidraw and diagrams.net render diagrams in a headless Chromium instance driven over the Chrome DevTools Protocol (CDP).
 
 === Protocol Timeout
 
@@ -334,6 +353,7 @@ You can adjust this per companion (value in milliseconds):
 
 [horizontal]
 `KROKI_MERMAID_PROTOCOL_TIMEOUT`:: Mermaid container (default: `30000`).
+`KROKI_BPMN_PROTOCOL_TIMEOUT`:: BPMN container (default: `30000`).
 `KROKI_DIAGRAMSNET_PROTOCOL_TIMEOUT`:: diagrams.net container (default: `30000`).
 `KROKI_EXCALIDRAW_PROTOCOL_TIMEOUT`:: Excalidraw container (default: `30000`).
 
@@ -347,6 +367,15 @@ You can adjust this with the `KROKI_MERMAID_CONVERT_TIMEOUT` environment variabl
 ----
 KROKI_MERMAID_CONVERT_TIMEOUT=10000 # default, 10 seconds
 ----
+
+=== BPMN and diagrams.net Convert Timeout
+
+The BPMN and diagrams.net containers abort a single render that takes longer than 15 seconds and return a `408` (Request Timeout) response status code.
+You can adjust this per companion (value in milliseconds):
+
+[horizontal]
+`KROKI_BPMN_CONVERT_TIMEOUT`:: BPMN container (default: `15000`).
+`KROKI_DIAGRAMSNET_CONVERT_TIMEOUT`:: diagrams.net container (default: `15000`).
 
 === Mermaid Diagram Limits
 
@@ -429,6 +458,12 @@ KROKI_BPMN_HOST:: Host of the BPMN container (default: `127.0.0.1`).
 KROKI_BPMN_PORT:: Port of the BPMN container (default: `8003`).
 KROKI_EXCALIDRAW_HOST:: Host of the Excalidraw container (default: `127.0.0.1`).
 KROKI_EXCALIDRAW_PORT:: Port of the Excalidraw container (default: `8004`).
+KROKI_DIAGRAMSNET_HOST:: Host of the diagrams.net container (default: `127.0.0.1`).
+KROKI_DIAGRAMSNET_PORT:: Port of the diagrams.net container (default: `8005`).
+
+NOTE: The diagrams.net container is experimental, which is why it is not part of the default `docker-compose.yaml` file.
+If you run it, set `KROKI_DIAGRAMSNET_HOST` on the main Kroki server.
+The same `KROKI_DIAGRAMSNET_PORT` variable, set on the diagrams.net container, changes the port it listens on.
 
 NOTE: If you are using the default `docker-compose.yaml` file you can rely on the default values.
 
@@ -542,11 +577,20 @@ NOTE: These variables are only available on the diagrams.net, excalidraw and mer
 
 KROKI_BODY_LIMIT:: The maximum size, in bytes, of the HTTP body accepted by the main Kroki server. If the size of the body exceeds this value, 413 (Content Too Large) response status code is sent. Defaults to `10485760` (10 MB).
 
+== Exception details
+
+By default, when a request fails with an unexpected error, Kroki answers `Internal Server Error` without any detail.
+Set `KROKI_DISPLAY_EXCEPTION_DETAILS` to `true` to add the message of the exception and its stack trace to the error response.
+
+WARNING: The details can reveal information about the server, so only enable this setting to troubleshoot an instance that is not exposed to untrusted clients.
+
 == Excalidraw static assets
 
-By default, Excalidraw loads assets from a public CDN (https://unpkg.com).
+By default, Excalidraw loads its assets (fonts) from the files bundled in the Excalidraw container, which serves them under the `/public` path.
+No request is made to a public CDN.
 
-It's possible to change this behavior by setting the `KROKI_EXCALIDRAW_ASSET_PATH` environment variable, which is empty by default.
+It's possible to load the assets from another location by setting the `KROKI_EXCALIDRAW_ASSET_PATH` environment variable on the Excalidraw container. It defaults to `/public`, and an empty value is ignored.
+Unless Kroki is running in `UNSAFE` mode, a location on another host must also be allowed with `KROKI_EXCALIDRAW_ALLOWED_ORIGINS` (see <<Safe Mode>>).
 
 More information about Excalidraw's static assets can be found here: https://docs.excalidraw.com/docs/@excalidraw/excalidraw/installation
 
