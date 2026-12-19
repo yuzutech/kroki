@@ -13,6 +13,7 @@ import io.vertx.core.json.JsonObject;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -48,6 +49,14 @@ public class Bytefield implements DiagramService {
    */
   private static final String DISALLOW_CODE_GENERATION_FLAG = "--disallow-code-generation-from-strings";
   private static final String PERMISSION_FLAG = "--permission";
+  /**
+   * The Node.js Permission Model does not restrict {@code process.env} (nor the network), so diagram
+   * code that reaches {@code process} could still read the environment of the server, which may hold
+   * secrets. The bytefield process therefore only gets the variables it needs to start: {@code PATH}
+   * to resolve {@code node} when the binary is a script, and {@code SystemRoot}, without which
+   * Node.js does not start on Windows.
+   */
+  private static final List<String> INHERITED_ENVIRONMENT_VARIABLES = List.of("PATH", "SystemRoot");
   private final Vertx vertx;
   private final String binPath;
   private final SourceDecoder sourceDecoder;
@@ -95,18 +104,28 @@ public class Bytefield implements DiagramService {
   }
 
   private byte[] bytefield(byte[] source) throws IOException, InterruptedException, IllegalStateException {
-    return commander.execute(source, nodeOptionsEnvironment(), binPath);
+    return commander.executeWithEnvironmentOnly(source, environment(System.getenv()), binPath);
   }
 
-  private static Map<String, String> nodeOptionsEnvironment() {
-    String existing = System.getenv("NODE_OPTIONS");
-    String flags = DISALLOW_CODE_GENERATION_FLAG + " " + PERMISSION_FLAG;
-    String value;
-    if (existing == null || existing.isBlank()) {
-      value = flags;
-    } else {
-      value = existing + " " + flags;
+  /**
+   * The environment of the bytefield process: {@code NODE_OPTIONS} and the few variables listed in
+   * {@link #INHERITED_ENVIRONMENT_VARIABLES}, nothing else from the environment of the server.
+   */
+  static Map<String, String> environment(Map<String, String> serverEnvironment) {
+    Map<String, String> environment = new HashMap<>();
+    for (String name : INHERITED_ENVIRONMENT_VARIABLES) {
+      String value = serverEnvironment.get(name);
+      if (value != null) {
+        environment.put(name, value);
+      }
     }
-    return Map.of("NODE_OPTIONS", value);
+    String existing = serverEnvironment.get("NODE_OPTIONS");
+    String flags = DISALLOW_CODE_GENERATION_FLAG + " " + PERMISSION_FLAG;
+    if (existing == null || existing.isBlank()) {
+      environment.put("NODE_OPTIONS", flags);
+    } else {
+      environment.put("NODE_OPTIONS", existing + " " + flags);
+    }
+    return environment;
   }
 }
