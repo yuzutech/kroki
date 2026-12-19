@@ -267,7 +267,9 @@ COPY --from=kroki-builder-goat /go/bin/goat /usr/bin/goat
 COPY --from=kroki-builder-d2 /go/bin/d2 /usr/bin/d2
 COPY --from=kroki-builder-static-lini /usr/local/cargo/bin/lini /usr/bin/lini
 
-COPY --chown=kroki:kroki ops/docker/logback.xml /etc/kroki/logback.xml
+# The server and its configuration are owned by root (no --chown), so the kroki user, the user the server runs as,
+# can read them but not replace them: code that a diagram manages to run in the container must not survive a restart.
+COPY ops/docker/logback.xml /etc/kroki/logback.xml
 
 ENV KROKI_CONTAINER_SUPPORT=""
 ENV KROKI_SAFE_MODE=secure
@@ -290,7 +292,7 @@ ENV KROKI_WIREVIZ_BIN_PATH=/usr/bin/wireviz
 ENV KROKI_LINI_BIN_PATH=/usr/bin/lini
 ENV JAVA_OPTS="-Dlogback.configurationFile=/etc/kroki/logback.xml -Dvertx.logger-delegate-factory-class-name=io.vertx.core.logging.SLF4JLogDelegateFactory"
 
-COPY --chown=kroki:kroki target/kroki-server.jar /usr/local/kroki/kroki-server.jar
+COPY target/kroki-server.jar /usr/local/kroki/kroki-server.jar
 
 RUN mkdir /tmp/vertx-cache && chown kroki:kroki /tmp/vertx-cache
 
