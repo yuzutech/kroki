@@ -40,9 +40,28 @@ public class Commander {
     return execute(source, Collections.emptyMap(), cmd);
   }
 
+  /**
+   * Run the command with the environment of the server, plus the given variables.
+   */
   public byte[] execute(byte[] source, Map<String, String> environment, String... cmd) throws IOException, InterruptedException, IllegalStateException {
+    return execute(source, environment, true, cmd);
+  }
+
+  /**
+   * Run the command with the given variables only: the command does not inherit the environment of the server.
+   * Use it for a command that evaluates the diagram source as code, so that a diagram that escapes the sandbox
+   * of the diagram library cannot read the environment variables of the server (which may hold secrets).
+   */
+  public byte[] executeWithEnvironmentOnly(byte[] source, Map<String, String> environment, String... cmd) throws IOException, InterruptedException, IllegalStateException {
+    return execute(source, environment, false, cmd);
+  }
+
+  private byte[] execute(byte[] source, Map<String, String> environment, boolean inheritEnvironment, String... cmd) throws IOException, InterruptedException, IllegalStateException {
     ProcessBuilder builder = new ProcessBuilder();
     builder.command(cmd);
+    if (!inheritEnvironment) {
+      builder.environment().clear();
+    }
     if (!environment.isEmpty()) {
       builder.environment().putAll(environment);
     }

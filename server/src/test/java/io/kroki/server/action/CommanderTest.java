@@ -19,6 +19,7 @@ import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -100,6 +101,24 @@ class CommanderTest {
         .isInstanceOf(DiagramException.class)
         .hasMessageContaining("syntax error in line 1")
         .hasMessageContaining("(exit code 1)");
+    }
+  }
+
+  @Test
+  void should_add_the_variables_to_the_environment_of_the_server() throws IOException, InterruptedException {
+    if (Files.isExecutable(Paths.get("/usr/bin/env"))) {
+      byte[] result = new Commander(new JsonObject()).execute(new byte[0], Map.of("KROKI_TEST_VARIABLE", "1"), "/usr/bin/env");
+      assertThat(new String(result).lines())
+        .contains("KROKI_TEST_VARIABLE=1")
+        .contains("PATH=" + System.getenv("PATH"));
+    }
+  }
+
+  @Test
+  void should_not_inherit_the_environment_of_the_server() throws IOException, InterruptedException {
+    if (Files.isExecutable(Paths.get("/usr/bin/env"))) {
+      byte[] result = new Commander(new JsonObject()).executeWithEnvironmentOnly(new byte[0], Map.of("KROKI_TEST_VARIABLE", "1"), "/usr/bin/env");
+      assertThat(new String(result).lines()).containsExactly("KROKI_TEST_VARIABLE=1");
     }
   }
 
