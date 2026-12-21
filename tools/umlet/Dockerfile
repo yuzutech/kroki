@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # UMLet compiled to a native binary with GraalVM (so the Kroki image does not need a JVM to run it),
 # published as ghcr.io/yuzutech/kroki-builder-umlet by the "Tool images" workflow.
 # Built from the upstream release sources (https://github.com/umlet/umlet) with a command line interface,

@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # erd (https://github.com/BurntSushi/erd) built from the upstream release sources,
 # published as ghcr.io/yuzutech/kroki-builder-erd by the "Tool images" workflow.
 # renovate: datasource=github-tags depName=BurntSushi/erd extractVersion=^v(?<version>.+)$

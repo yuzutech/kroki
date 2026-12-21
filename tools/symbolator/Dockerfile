@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # symbolator compiled to a single binary with Nuitka (so the Kroki image does not need Python),
 # published as ghcr.io/yuzutech/kroki-builder-symbolator by the "Tool images" workflow.
 # renovate: datasource=github-tags depName=zebreus/symbolator extractVersion=^v(?<version>.+)$

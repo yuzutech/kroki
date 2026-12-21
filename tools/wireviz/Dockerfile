@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # WireViz compiled to a single binary with Nuitka (so the Kroki image does not need Python),
 # published as ghcr.io/yuzutech/kroki-builder-wireviz by the "Tool images" workflow.
 # Built from the yuzutech/WireViz fork, which reads/writes stdin/stdout in CLI mode,

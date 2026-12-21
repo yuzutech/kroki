@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # blockdiag, actdiag, nwdiag, packetdiag, rackdiag and seqdiag compiled to a single binary with Nuitka
 # (so the Kroki image does not need Python), published as ghcr.io/yuzutech/kroki-builder-blockdiag by the "Tool images" workflow.
 # Built from the yuzutech/blockdiag fork: upstream looks abandoned, and the fork works with recent Python versions
