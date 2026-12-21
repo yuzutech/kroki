@@ -14,6 +14,8 @@ import java.util.List;
 
 public class DitaaCommand {
 
+  static final List<FileFormat> SUPPORTED_FORMATS = List.of(FileFormat.SVG, FileFormat.PNG);
+
   private static final DiagramOption NO_ANTIALIAS = DiagramOption.flag("no-antialias", "Disable antialiasing.");
   private static final DiagramOption NO_SEPARATION = DiagramOption.flag("no-separation", "Prevent the separation of the common edges of shapes.");
   private static final DiagramOption ROUND_CORNERS = DiagramOption.flag("round-corners", "Use rounded corners for shapes.");

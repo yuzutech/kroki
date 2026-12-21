@@ -7,6 +7,7 @@ import io.kroki.server.error.BadRequestException;
 import io.kroki.server.error.DecodeException;
 import io.kroki.server.error.DiagramException;
 import io.kroki.server.error.ErrorType;
+import io.kroki.server.error.UnsupportedFormatException;
 import io.kroki.server.format.FileFormat;
 import io.kroki.server.log.Logging;
 import io.kroki.server.option.DiagramOption;
@@ -219,6 +220,10 @@ public class Plantuml implements DiagramService {
     final String primeSource = source;
     DitaaContext ditaaContext = findDitaaContext(source);
     if (ditaaContext != null) {
+      if (!DitaaCommand.SUPPORTED_FORMATS.contains(fileFormat)) {
+        // Ditaa would return a PNG image whatever the requested format is
+        return Future.failedFuture(new UnsupportedFormatException(fileFormat.getName(), "ditaa", DitaaCommand.SUPPORTED_FORMATS));
+      }
       logging.reroute("plantuml", "ditaa", ditaaContext.getSource(), fileFormat);
       // found a ditaa context, delegate to the optimized ditaa service
       return vertx.executeBlocking(() -> Buffer.buffer(ditaaCommand.convert(ditaaContext.getSource(), fileFormat, options)));

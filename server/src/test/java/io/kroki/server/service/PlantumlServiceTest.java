@@ -661,6 +661,25 @@ public class PlantumlServiceTest {
   }
 
   @Test
+  void should_find_ditaa_context_with_empty_startditaa_block() {
+    DitaaContext ditaaContext = Plantuml.findDitaaContext("@startditaa\n@endditaa");
+    assertThat(ditaaContext).isNotNull();
+    assertThat(ditaaContext.getOptions()).isNull();
+    assertThat(ditaaContext.getSource()).isEmpty();
+  }
+
+  @Test
+  void should_keep_blank_line_after_startditaa_without_opts() {
+    DitaaContext ditaaContext = Plantuml.findDitaaContext("@startditaa\n" +
+      "\n" +
+      "+-----------+\n" +
+      "@endditaa");
+    assertThat(ditaaContext).isNotNull();
+    assertThat(ditaaContext.getOptions()).isNull();
+    assertThat(ditaaContext.getSource()).isEqualTo("\n+-----------+\n");
+  }
+
+  @Test
   void should_extract_startditaa_block() {
     DitaaContext ditaaContext = Plantuml.findDitaaContext("@startuml\n" +
       "\n" +
