@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # Pikchr (https://pikchr.org) built as a static binary from the single-file source,
 # published as ghcr.io/yuzutech/kroki-builder-pikchr by the "Tool images" workflow.
 # Pikchr has no releases: VERSION is the hash of a pikchr.c artifact in the Fossil repository.

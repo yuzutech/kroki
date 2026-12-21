@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 
 ## Node.js for the target platform (provides the binary used to assemble SEA executables)
 FROM node:24.22-bookworm-slim AS kroki-node-target

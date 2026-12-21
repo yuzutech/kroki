@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # ditaa compiled to a native binary with GraalVM (so the Kroki image does not need a JVM to run it),
 # published as ghcr.io/yuzutech/kroki-builder-ditaa by the "Tool images" workflow.
 # Built from the "mini" releases of https://github.com/pepijnve/ditaa, a maintained fork of the unmaintained

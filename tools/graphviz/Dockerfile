@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # Graphviz `dot` built from the upstream release sources (statically linked against the Graphviz libraries),
 # published as ghcr.io/yuzutech/kroki-builder-graphviz by the "Tool images" workflow.
 # Replaces https://github.com/yuzutech/graphviz-builder
