@@ -9,4 +9,4 @@ path = ""
 
 [dependencies]
 svgbob_cli = "0.7.6"
-lini = "1.1.0"
+lini = "1.2.0"
