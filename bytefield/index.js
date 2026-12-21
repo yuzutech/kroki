@@ -25,7 +25,27 @@ Object.defineProperty(Error, 'prepareStackTrace', {
   configurable: false
 })
 
+// A third bridge is the global object itself. A function called without a receiver gets the global
+// object as `this` unless its code is strict, and a diagram can call such a function (`this-as` in a
+// `fn`, or a method of the ClojureScript runtime read with `aget` and called as a plain function).
+// The bundle is therefore built in strict mode (see the "build:bundle" script), where `this` is
+// `undefined` in that case. As a second line of defence, the global object is stripped below of
+// everything Node.js adds to it (`process`, `fetch`, `WebSocket`, `Buffer`, `console`...), so that
+// code that still reaches it finds the JavaScript language and nothing of the host.
+const { process, console } = globalThis
+const { runInNewContext } = require('node:vm')
+
 const bytefieldProcessor = require('bytefield-svg')
+
+// The global object of a new context only holds the globals of the JavaScript language. `console`
+// is one of them, but on the global object of Node.js it gives access to the standard streams.
+const languageGlobals = new Set(runInNewContext('Object.getOwnPropertyNames(globalThis)'))
+languageGlobals.delete('console')
+for (const key of Reflect.ownKeys(globalThis)) {
+  if (!languageGlobals.has(key) && !Reflect.deleteProperty(globalThis, key)) {
+    throw new Error(`Unable to remove ${String(key)} from the global object`)
+  }
+}
 
 const encoding = 'utf-8'
 let data

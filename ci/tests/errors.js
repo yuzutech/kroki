@@ -31,6 +31,9 @@ export const errorTests = [
   { engine: 'vegalite', file: 'vegalite.vlite', message: /JSON/ },
   { engine: 'wavedrom', file: 'wavedrom.json5', message: /^JSON5: invalid end of input at 3:1$/, line: 3, column: 1 },
   { engine: 'bytefield', file: 'bytefield.bf', message: /resolve symbol: draw-foo/ },
+  // a function called without a receiver must not get the global object as `this` (GHSA-7675-xc8p-w6v2)
+  { engine: 'bytefield', file: 'bytefield-global-object.bf', message: /Cannot read properties of null \(reading 'process'\)/ },
+  { engine: 'bytefield', file: 'bytefield-global-object-method.bf', message: /Cannot read properties of null \(reading 'process'\)/ },
   { engine: 'umlet', file: 'umlet.xml', message: /^Content is not allowed in prolog\./ },
   { engine: 'excalidraw', file: 'excalidraw.excalidraw', message: /is not valid JSON/ },
   { engine: 'pikchr', file: 'pikchr.pikchr', message: /^syntax error$/, line: 3, column: 13 },

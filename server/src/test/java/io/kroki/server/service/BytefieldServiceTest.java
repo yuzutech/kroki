@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class BytefieldServiceTest {
 
-  private static final String NODE_FLAGS = "--disallow-code-generation-from-strings --permission";
+  private static final String NODE_FLAGS = "--disallow-code-generation-from-strings --permission --no-experimental-sqlite";
 
   @Test
   void should_not_pass_the_environment_of_the_server_to_the_bytefield_process() {

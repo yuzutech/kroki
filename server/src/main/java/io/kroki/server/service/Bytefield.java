@@ -40,15 +40,23 @@ public class Bytefield implements DiagramService {
    *   child process, reading or writing the filesystem, and starting a worker all fail with
    *   {@code ERR_ACCESS_DENIED}. bytefield-svg only reads stdin and writes stdout, so no access
    *   needs to be granted. This is a capability bound that does not depend on the escape technique.</li>
+   *   <li>{@code --no-experimental-sqlite} removes the {@code node:sqlite} module, which opens and
+   *   creates database files without asking the Permission Model: with it, diagram code that reaches
+   *   {@code process} could still write a file. bytefield-svg does not use it.</li>
    * </ul>
    *
-   * Both flags must be set at process startup (via NODE_OPTIONS), as they only apply when the V8
+   * A third bridge, a function called without a receiver that gets the global object as
+   * {@code this}, is closed in the bytefield binary: its code runs in strict mode and it strips the
+   * global object of everything Node.js adds to it (see bytefield/index.js).
+   *
+   * The flags must be set at process startup (via NODE_OPTIONS), as they only apply when the V8
    * context / process is created; toggling them at runtime from inside the script has no effect.
    * They are scoped to this process so other Node-based services (e.g. Vega, which legitimately
    * compiles expressions to functions) are not impacted.
    */
   private static final String DISALLOW_CODE_GENERATION_FLAG = "--disallow-code-generation-from-strings";
   private static final String PERMISSION_FLAG = "--permission";
+  private static final String NO_SQLITE_FLAG = "--no-experimental-sqlite";
   /**
    * The Node.js Permission Model does not restrict {@code process.env} (nor the network), so diagram
    * code that reaches {@code process} could still read the environment of the server, which may hold
@@ -120,7 +128,7 @@ public class Bytefield implements DiagramService {
       }
     }
     String existing = serverEnvironment.get("NODE_OPTIONS");
-    String flags = DISALLOW_CODE_GENERATION_FLAG + " " + PERMISSION_FLAG;
+    String flags = DISALLOW_CODE_GENERATION_FLAG + " " + PERMISSION_FLAG + " " + NO_SQLITE_FLAG;
     if (existing == null || existing.isBlank()) {
       environment.put("NODE_OPTIONS", flags);
     } else {
