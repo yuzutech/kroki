@@ -28,7 +28,7 @@ asciidoc:
     # renovate: datasource=gitlab-releases depName=graphviz/graphviz registryUrl=https://gitlab.com
     graphviz-version: 16.1.1
     # renovate: datasource=crate depName=lini
-    lini-version: 1.1.0
+    lini-version: 1.2.0
     # renovate: datasource=npm depName=mermaid
     mermaid-version: 12.3.0
     # renovate: datasource=npm depName=nomnoml
