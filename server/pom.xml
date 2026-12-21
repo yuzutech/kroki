@@ -19,7 +19,7 @@
     <opentelemetry.version>1.68.0</opentelemetry.version>
     <junit.jupiter.version>6.1.3</junit.jupiter.version>
     <assertj-core.version>3.27.7</assertj-core.version>
-    <mockito-core.version>5.24.0</mockito-core.version>
+    <mockito-core.version>5.25.0</mockito-core.version>
     <slf4j-api.version>2.0.20</slf4j-api.version>
     <owasp-html-sanitizer.version>20260313.1</owasp-html-sanitizer.version>
     <structurizr-dsl.version>6.2.4</structurizr-dsl.version>
