@@ -30,7 +30,7 @@ asciidoc:
     # renovate: datasource=crate depName=lini
     lini-version: 1.2.0
     # renovate: datasource=npm depName=mermaid
-    mermaid-version: 12.3.0
+    mermaid-version: 12.4.1
     # renovate: datasource=npm depName=nomnoml
     nomnoml-version: 1.7.0
     # renovate: datasource=github-tags depName=yuzutech/blockdiag extractVersion=^v(?<version>.+)$
