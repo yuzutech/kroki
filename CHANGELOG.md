@@ -31,6 +31,7 @@ versioned entry and uses it as the GitHub release notes.
 - Update Graphviz to 16.1.3 ([#2334](https://github.com/yuzutech/kroki/pull/2334))
 - Update WaveDrom to 3.11.1 ([#2349](https://github.com/yuzutech/kroki/pull/2349))
 - Update Vega to 6.4.2 ([#2339](https://github.com/yuzutech/kroki/pull/2339))
+- Update PlantUML to 1.2026.10 ([#2338](https://github.com/yuzutech/kroki/pull/2338))
 
 ## [0.38.0] - 2026-12-11
 
