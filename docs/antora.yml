@@ -12,7 +12,7 @@ asciidoc:
     # renovate: datasource=npm depName=bytefield-svg
     bytefield-version: 1.12.0
     # renovate: datasource=github-releases depName=plantuml/plantuml extractVersion=^v(?<version>\d+\.\d+\.\d+)$
-    c4plantuml-version: 1.2026.9
+    c4plantuml-version: 1.2026.10
     # renovate: datasource=github-releases depName=d2lang/d2 extractVersion=^v(?<version>.*)$
     d2-version: 0.11.0
     # renovate: datasource=npm depName=@softwaretechnik/dbml-renderer
@@ -39,7 +39,7 @@ asciidoc:
     packetdiag-version: 3.4.3
     pikchr-version: '85e65b9686'
     # renovate: datasource=github-releases depName=plantuml/plantuml extractVersion=^v(?<version>\d+\.\d+\.\d+)$
-    plantuml-version: 1.2026.9
+    plantuml-version: 1.2026.10
     # renovate: datasource=github-tags depName=yuzutech/blockdiag extractVersion=^v(?<version>.+)$
     rackdiag-version: 3.4.3
     # renovate: datasource=github-tags depName=yuzutech/blockdiag extractVersion=^v(?<version>.+)$

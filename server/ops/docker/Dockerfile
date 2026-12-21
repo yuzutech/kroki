@@ -192,7 +192,7 @@ FROM eclipse-temurin:21.0.13_9-jre-resolute AS jre-arm64
 FROM jre-${TARGETARCH}
 
 ARG DVISVGM_VERSION="3.6+ds-1"
-ARG PLANTUML_VERSION="1.2026.9"
+ARG PLANTUML_VERSION="1.2026.10"
 ARG TARGETARCH
 
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -qq --no-install-recommends --yes \
