@@ -20,8 +20,8 @@
   "author": "Guillaume Grossetie",
   "dependencies": {
     "json5": "2.2.3",
-    "onml": "2.3.0",
-    "wavedrom": "3.8.0"
+    "onml": "2.5.0",
+    "wavedrom": "3.11.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
