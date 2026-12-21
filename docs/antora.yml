@@ -53,7 +53,7 @@ asciidoc:
     # renovate: datasource=github-tags depName=umlet/umlet extractVersion=^v(?<version>\d+\.\d+(\.\d+)?)$
     umlet-version: 15.1
     # renovate: datasource=npm depName=vega
-    vega-version: 6.4.0
+    vega-version: 6.4.2
     # renovate: datasource=npm depName=vega-lite
     vegalite-version: 6.5.0
     # renovate: datasource=npm depName=wavedrom

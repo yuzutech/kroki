@@ -7,8 +7,8 @@
     "npm:canvas@3.2.3": "3.2.3",
     "npm:sinon@22.1.0": "22.1.0",
     "npm:vega-canvas@2.0.0": "2.0.0",
-    "npm:vega-lite@6.5.0": "6.5.0_vega@6.4.0",
-    "npm:vega@6.4.0": "6.4.0"
+    "npm:vega-lite@6.5.0": "6.5.0_vega@6.4.2",
+    "npm:vega@6.4.2": "6.4.2"
   },
   "jsr": {
     "@std/assert@1.0.19": {
@@ -470,8 +470,8 @@
         "vega-util"
       ]
     },
-    "vega-dataflow@6.1.3": {
-      "integrity": "sha512-ac51FLdYT8XAcDaHt3bQtVAR3UFdKfPMQBhjvBMXp69mdeq2ERfM1u9CUyDQAVZJylkIbWEwDnsp72tIwenPUA==",
+    "vega-dataflow@6.1.5": {
+      "integrity": "sha512-kpP5v86NYuglpYVBBUwkvumUBCRrgz95Zuju2WSpVlYXDarLkrJYeoW+BAv/buhDkSqva7WEvLQuAeJexn/Ytg==",
       "dependencies": [
         "vega-format",
         "vega-loader",
@@ -491,8 +491,8 @@
     "vega-event-selector@4.0.0": {
       "integrity": "sha512-CcWF4m4KL/al1Oa5qSzZ5R776q8lRxCj3IafCHs5xipoEHrkgu1BWa7F/IH5HrDNXeIDnqOpSV1pFsAWRak4gQ=="
     },
-    "vega-expression@6.2.2": {
-      "integrity": "sha512-9yTpQBYDnl4yC27iGbUxDUnRAeO+la/lfzA5WSALB0INvA2A2NVxIorBakfqIkO7nwKM9bT3rmNRfj8Z3hjb7g==",
+    "vega-expression@6.2.3": {
+      "integrity": "sha512-rWQpU/Bhm/kcEAxH0/Opq3E0OMmXfkHpzwjpAnUhy4nn13gbTyuZ2AO/CQenRBIIcflsW7GMfM4jYaQUq1fc5A==",
       "dependencies": [
         "@types/estree",
         "vega-util"
@@ -506,8 +506,8 @@
         "vega-util"
       ]
     },
-    "vega-format@2.1.3": {
-      "integrity": "sha512-VK0yh3BtK5MUoG7aAXuwb678r2wDdykAUFIKHd9MWvXNo857UqNzZfYixfyXi8xXBK2AV38R4IiQmNKUrXBMUA==",
+    "vega-format@2.1.4": {
+      "integrity": "sha512-7+/4PytBixxOvQ9Y4w9KTDd7WEoDK8L6ee38bCUXfyJLqrUOAMONurucUrs68Z3luSeA8YgCdNZ06uGmsy50sA==",
       "dependencies": [
         "d3-array",
         "d3-format",
@@ -516,8 +516,8 @@
         "vega-util"
       ]
     },
-    "vega-functions@6.2.0": {
-      "integrity": "sha512-MRFL7RjVmsv6iYuRZVvrDPZbySLa5Dzd5hC+0LTubysy8OrPengKZEHeRnibvHH6odg3IsKUV44Wv8dN3XzYAw==",
+    "vega-functions@6.2.3": {
+      "integrity": "sha512-077NbbDTmkOMZFEz2T7s1YgM/7pHPGq8T40nrEWAuzzI70eLVVowyOODfvDBV7wMlWIpgfVUDEDkxKt6SXWA8w==",
       "dependencies": [
         "d3-array",
         "d3-color",
@@ -563,7 +563,7 @@
         "vega-util"
       ]
     },
-    "vega-lite@6.5.0_vega@6.4.0": {
+    "vega-lite@6.5.0_vega@6.4.2": {
       "integrity": "sha512-fMXF6s0MrIg0UTWnLIfeFtgSLzVhyzSKobzGrh5rhS+mL6FOYFG3m7ouJ4U23gj65EK+gl9FIIT5w7wLNaAzkA==",
       "dependencies": [
         "json-stringify-pretty-compact",
@@ -576,8 +576,8 @@
       ],
       "bin": true
     },
-    "vega-loader@5.1.3": {
-      "integrity": "sha512-gJGoI262B5EEUGRFRY2mH+SJbVc+b4MTQfASNYpyIBqGxHqmjvNQqTyB+7bjReRYJjExjXL/MnKJmJHL6dAOwA==",
+    "vega-loader@5.1.4": {
+      "integrity": "sha512-crMYD6E+T15K99hfaGsOxqOwNk0jWXECcSUMlbuMEn5+/hIzxu26ONa7HgTU3nwhzdvGnlZUnss83LOhHxk3iw==",
       "dependencies": [
         "d3-dsv",
         "topojson-client",
@@ -619,8 +619,8 @@
         "vega-util"
       ]
     },
-    "vega-scale@8.1.3": {
-      "integrity": "sha512-6Tx/1XMz2EtjOZm2zEONqJfYGfUWwSauhEyMCH5XWpnqoGjHQfDzDCFtBUFDs/6N+nNi3ldxCshraMiC4XCXLg==",
+    "vega-scale@8.1.4": {
+      "integrity": "sha512-ebvfTXALhI+nrdFGVHFyE/lHMoFVFd89rVtkXaJf2ybbfWf2NaHWdDpRxwjQ9iNVNeBZvo6Ef7L0s7Wtds0/qA==",
       "dependencies": [
         "d3-array",
         "d3-interpolate",
@@ -630,8 +630,8 @@
         "vega-util"
       ]
     },
-    "vega-scenegraph@5.3.0": {
-      "integrity": "sha512-sJbrDxGhyw8KFgC8NIEPBsZBZaOHAO4YtFcjw71bqIwVy6kIHlzc5I+buvJkEcBKkSTbsIdKRT1jUOHPDbBEKw==",
+    "vega-scenegraph@5.3.2": {
+      "integrity": "sha512-6wl6vVC/fao4I3256egcyMpNT0gEvd5Op010Uf22yErQVd43y4Y3suY97sFkJQI9vQHXHQ/njcn+mXHLP/Tkiw==",
       "dependencies": [
         "d3-path",
         "d3-shape",
@@ -641,22 +641,22 @@
         "vega-util"
       ]
     },
-    "vega-selections@6.1.5": {
-      "integrity": "sha512-evYoCV1wuE0kuiDrKH2dVVweMUuz0pNN7rYTYKBSNDqa7TBjDU4+tbWFm/CgowoaAqjC6Omd+jEZz9lwpgeE3w==",
+    "vega-selections@6.1.6": {
+      "integrity": "sha512-s2xndJFW4KC+4p1TiE+QtxQyd4B8R5DtUIB0kUFBlyfTbPOCh8h9YMcxb/0s+ROhOakOC5BIXmnJCb2Trr9ntw==",
       "dependencies": [
         "d3-array",
         "vega-expression",
         "vega-util"
       ]
     },
-    "vega-statistics@2.0.0": {
-      "integrity": "sha512-dGPfDXnBlgXbZF3oxtkb8JfeRXd5TYHx25Z/tIoaa9jWua4Vf/AoW2wwh8J1qmMy8J03/29aowkp1yk4DOPazQ==",
+    "vega-statistics@2.0.1": {
+      "integrity": "sha512-IMekdTziGYHVwSMb8YAp0bjtBAxe5LhVvOPh0ph+sdLLLrriMXhQHXk8lHg1jsTInmgRZnHFInjdm7XpdYag/Q==",
       "dependencies": [
         "d3-array"
       ]
     },
-    "vega-time@3.3.0": {
-      "integrity": "sha512-bm9uMPrGIPQ52jD3Ltr6gUspogDtO0G8pEzLKvLySX84reeShHTH6jOd9YXwISNfuS4LT+cmPr9Ct6TMgvPMOA==",
+    "vega-time@3.3.2": {
+      "integrity": "sha512-rAOzx91ASwCXHjRFCrzsg4bVf7gAZ9uyUkGLgcNnj0172cjuJyCNjokf2krE+25bR5v8m0tfYmTQvMKRnaGmaw==",
       "dependencies": [
         "d3-array",
         "d3-time",
@@ -682,8 +682,8 @@
         "vega-util"
       ]
     },
-    "vega-util@2.1.3": {
-      "integrity": "sha512-Znj01Gj5XVUw/U7QvwjMhl+XCGs09UF5KDyMXZz9NtjhoKP04anWjcbA7hqoVH+eEigO92KlTi+Yai6Roo1n0A=="
+    "vega-util@2.1.4": {
+      "integrity": "sha512-1sbbKeM1gq1o12VbHSLzgQ9VubQgYoWHX5RfhLop2d7vkqhLI3ddVNofK6vudmZHKGM3fMjpjw21URNg93VNvw=="
     },
     "vega-view-transforms@5.2.2": {
       "integrity": "sha512-Zsfqy0AzCStVSEoS2lf416heWQp0lQpg9LxJhqLJVZLpTh9UzcTdxP5hMwN1StrB2gWCk7TEfBgJC9FBBzxiZA==",
@@ -724,8 +724,8 @@
         "vega-util"
       ]
     },
-    "vega@6.4.0": {
-      "integrity": "sha512-rHXCq2LpEWCLMjXBEj7hocY9G0/i5TGYRayGGSj06VTF4+l2IG2Z7oeZKCjWbUh/7hTE/mVhbaOPB72wCElh6g==",
+    "vega@6.4.2": {
+      "integrity": "sha512-gbjB2fIVfPcuUWR642Gc8aN4wltIxOno2wVTN9/6VBm8bwOerAzl+a6C3SNA7OW5H73zl/5G3WrUfpg5+iUWpA==",
       "dependencies": [
         "vega-crossfilter",
         "vega-dataflow",
@@ -793,7 +793,7 @@
       "npm:sinon@22.1.0",
       "npm:vega-canvas@2.0.0",
       "npm:vega-lite@6.5.0",
-      "npm:vega@6.4.0"
+      "npm:vega@6.4.2"
     ]
   }
 }

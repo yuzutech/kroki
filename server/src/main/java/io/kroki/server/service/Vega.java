@@ -54,7 +54,7 @@ public class Vega implements DiagramService {
   public String getVersion() {
     if (specFormat == SpecFormat.DEFAULT) {
       // renovate: datasource=npm depName=vega
-      return "6.4.0";
+      return "6.4.2";
     } else {
       // renovate: datasource=npm depName=vega-lite
       return "6.5.0"; // Vega Lite
