@@ -10,12 +10,10 @@ import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 
-import java.util.Arrays;
 import java.util.List;
 
 public class Ditaa implements DiagramService {
 
-  private static final List<FileFormat> SUPPORTED_FORMATS = Arrays.asList(FileFormat.SVG, FileFormat.PNG);
   private final SourceDecoder sourceDecoder;
   private final Vertx vertx;
   private final DitaaCommand command;
@@ -33,7 +31,7 @@ public class Ditaa implements DiagramService {
 
   @Override
   public List<FileFormat> getSupportedFormats() {
-    return SUPPORTED_FORMATS;
+    return DitaaCommand.SUPPORTED_FORMATS;
   }
 
   @Override
