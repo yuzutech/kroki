@@ -24,6 +24,10 @@ versioned entry and uses it as the GitHub release notes.
 - Server image: `kroki-server.jar` and `logback.xml` are now owned by `root` instead of `kroki`, the user the server runs as. Code that a diagram manages to run in the container, through a vulnerability in a diagram library, can no longer replace the server or its logging configuration, and so no longer survives a restart of the container. A `logback.xml` mounted as a volume or copied with `COPY` in a derived image works as before, but editing the file in place (a `RUN` instruction in a derived image, or `docker exec`) now requires `root` (`USER root`, `docker exec -u root`) ([#2331](https://github.com/yuzutech/kroki/pull/2331))
 - Bytefield: the `bytefield` process no longer inherits the environment variables of the server, it only gets `PATH`, `SystemRoot` and `NODE_OPTIONS`. The Node.js Permission Model does not restrict `process.env`, so a diagram that escaped the bytefield-svg sandbox could have read the environment of the server, which may hold secrets ([#2331](https://github.com/yuzutech/kroki/pull/2331))
 
+### Diagram libraries
+
+- Update D2 to 0.11.0 ([#2341](https://github.com/yuzutech/kroki/pull/2341))
+
 ## [0.38.0] - 2026-12-11
 
 ### Added
