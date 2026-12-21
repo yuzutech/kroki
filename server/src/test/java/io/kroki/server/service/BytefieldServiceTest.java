@@ -25,6 +25,21 @@ class BytefieldServiceTest {
   }
 
   @Test
+  void should_pass_the_path_whatever_the_case_of_its_name() {
+    // on Windows, the variable is usually named "Path"
+    Map<String, String> environment = Bytefield.environment(Map.of(
+      "Path", "C:\\Program Files\\nodejs",
+      "SystemRoot", "C:\\Windows",
+      "USERPROFILE", "C:\\Users\\kroki"
+    ));
+    assertThat(environment).containsOnly(
+      Map.entry("Path", "C:\\Program Files\\nodejs"),
+      Map.entry("SystemRoot", "C:\\Windows"),
+      Map.entry("NODE_OPTIONS", NODE_FLAGS)
+    );
+  }
+
+  @Test
   void should_keep_the_node_options_of_the_server() {
     Map<String, String> environment = Bytefield.environment(Map.of("NODE_OPTIONS", "--max-old-space-size=256"));
     assertThat(environment).containsOnly(

@@ -54,7 +54,8 @@ public class Bytefield implements DiagramService {
    * code that reaches {@code process} could still read the environment of the server, which may hold
    * secrets. The bytefield process therefore only gets the variables it needs to start: {@code PATH}
    * to resolve {@code node} when the binary is a script, and {@code SystemRoot}, without which
-   * Node.js does not start on Windows.
+   * Node.js does not start on Windows. The names are matched without regard to case, as on Windows the
+   * variable is usually named {@code Path} and the keys of {@link System#getenv()} keep their case.
    */
   private static final List<String> INHERITED_ENVIRONMENT_VARIABLES = List.of("PATH", "SystemRoot");
   private final Vertx vertx;
@@ -113,10 +114,9 @@ public class Bytefield implements DiagramService {
    */
   static Map<String, String> environment(Map<String, String> serverEnvironment) {
     Map<String, String> environment = new HashMap<>();
-    for (String name : INHERITED_ENVIRONMENT_VARIABLES) {
-      String value = serverEnvironment.get(name);
-      if (value != null) {
-        environment.put(name, value);
+    for (Map.Entry<String, String> variable : serverEnvironment.entrySet()) {
+      if (INHERITED_ENVIRONMENT_VARIABLES.stream().anyMatch(name -> name.equalsIgnoreCase(variable.getKey()))) {
+        environment.put(variable.getKey(), variable.getValue());
       }
     }
     String existing = serverEnvironment.get("NODE_OPTIONS");
