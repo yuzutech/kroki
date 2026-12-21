@@ -33,6 +33,7 @@ versioned entry and uses it as the GitHub release notes.
 - Update Vega to 6.4.2 ([#2339](https://github.com/yuzutech/kroki/pull/2339))
 - Update PlantUML to 1.2026.10 ([#2338](https://github.com/yuzutech/kroki/pull/2338))
 - Update bpmn-js to 18.33.1 ([#2340](https://github.com/yuzutech/kroki/pull/2340))
+- Update Mermaid to 12.4.1 ([#2347](https://github.com/yuzutech/kroki/pull/2347))
 
 ## [0.38.0] - 2026-12-11
 
