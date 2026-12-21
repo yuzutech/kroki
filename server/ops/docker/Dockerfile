@@ -138,7 +138,7 @@ FROM ghcr.io/yuzutech/kroki-builder-erd:0.2.2 AS erd
 
 ## Graphviz (built by the "Tool images" workflow, see tools/graphviz)
 # renovate: datasource=gitlab-releases depName=graphviz/graphviz registryUrl=https://gitlab.com
-FROM ghcr.io/yuzutech/kroki-builder-graphviz:16.1.1 AS graphviz
+FROM ghcr.io/yuzutech/kroki-builder-graphviz:16.1.3 AS graphviz
 
 ## blockdiag (built by the "Tool images" workflow, see tools/blockdiag)
 # renovate: datasource=github-tags depName=yuzutech/blockdiag extractVersion=^v(?<version>.+)$

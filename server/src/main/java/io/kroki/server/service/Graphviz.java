@@ -97,7 +97,7 @@ public class Graphviz implements DiagramService {
   @Override
   public String getVersion() {
     // renovate: datasource=gitlab-releases depName=graphviz/graphviz registryUrl=https://gitlab.com
-    return "16.1.1";
+    return "16.1.3";
   }
 
   @Override
