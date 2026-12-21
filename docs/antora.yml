@@ -8,7 +8,7 @@ asciidoc:
     # renovate: datasource=github-tags depName=yuzutech/blockdiag extractVersion=^v(?<version>.+)$
     blockdiag-version: 3.4.3
     # renovate: datasource=npm depName=bpmn-js
-    bpmn-version: 18.31.1
+    bpmn-version: 18.33.1
     # renovate: datasource=npm depName=bytefield-svg
     bytefield-version: 1.12.0
     # renovate: datasource=github-releases depName=plantuml/plantuml extractVersion=^v(?<version>\d+\.\d+\.\d+)$

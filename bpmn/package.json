@@ -20,8 +20,8 @@
   },
   "dependencies": {
     "@kroki/browser-instance": "file:../lib/browser-instance",
-    "bpmn-js": "18.31.1",
-    "micro": "10.0.1",
+    "bpmn-js": "18.33.1",
+    "micro": "10.0.2",
     "pino": "9.14.0",
     "pino-debug": "^2.0.0",
     "puppeteer": "25.1.0"
