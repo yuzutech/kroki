@@ -172,7 +172,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go install "github.com/b
 ## D2
 FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine AS kroki-builder-d2
 
-ARG D2_VERSION="0.10.0"
+ARG D2_VERSION="0.11.0"
 
 RUN apk add --quiet --no-cache git
 RUN git clone --quiet --depth 1 --branch "v${D2_VERSION}" https://github.com/d2lang/d2.git /src
