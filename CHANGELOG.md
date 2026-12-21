@@ -29,6 +29,7 @@ versioned entry and uses it as the GitHub release notes.
 - Update D2 to 0.11.0 ([#2341](https://github.com/yuzutech/kroki/pull/2341))
 - Update Lini to 1.2.0 ([#2348](https://github.com/yuzutech/kroki/pull/2348))
 - Update Graphviz to 16.1.3 ([#2334](https://github.com/yuzutech/kroki/pull/2334))
+- Update WaveDrom to 3.11.1 ([#2349](https://github.com/yuzutech/kroki/pull/2349))
 
 ## [0.38.0] - 2026-12-11
 
