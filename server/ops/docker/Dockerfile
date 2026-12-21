@@ -290,7 +290,9 @@ ENV KROKI_DITAA_BIN_PATH=/usr/bin/ditaa
 ENV KROKI_SYMBOLATOR_BIN_PATH=/usr/bin/symbolator
 ENV KROKI_WIREVIZ_BIN_PATH=/usr/bin/wireviz
 ENV KROKI_LINI_BIN_PATH=/usr/bin/lini
-ENV JAVA_OPTS="-Dlogback.configurationFile=/etc/kroki/logback.xml -Dvertx.logger-delegate-factory-class-name=io.vertx.core.logging.SLF4JLogDelegateFactory"
+# Additional JVM options. They come after the default options set in the ENTRYPOINT, and the JVM keeps the last value
+# of an option, so they can also override a default (for instance, -XX:-DisableAttachMechanism).
+ENV JAVA_OPTS=""
 
 COPY target/kroki-server.jar /usr/local/kroki/kroki-server.jar
 
@@ -300,4 +302,12 @@ EXPOSE 8000
 
 USER kroki
 
-ENTRYPOINT exec java $JAVA_OPTS -jar /usr/local/kroki/kroki-server.jar
+# The Attach mechanism lets a local process of the same user load a Java agent, that is to say run code, in the JVM.
+# It is disabled so that code that a diagram manages to run in the container cannot use it to take over the server.
+# A Java agent given at startup (-javaagent) is not affected.
+ENTRYPOINT exec java \
+  -XX:+DisableAttachMechanism \
+  -Dlogback.configurationFile=/etc/kroki/logback.xml \
+  -Dvertx.logger-delegate-factory-class-name=io.vertx.core.logging.SLF4JLogDelegateFactory \
+  $JAVA_OPTS \
+  -jar /usr/local/kroki/kroki-server.jar

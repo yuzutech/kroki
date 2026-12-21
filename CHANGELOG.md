@@ -15,6 +15,10 @@ versioned entry and uses it as the GitHub release notes.
 
 - Documentation: the third-party companions page now lists [kroki-pele](https://github.com/delanym/kroki-pele), which adds the `pele` diagram type. It renders Mermaid diagrams to SVG with [Pele](https://pele.run), without a browser and with its own layout and style ([#2351](https://github.com/yuzutech/kroki/pull/2351))
 
+### Changed
+
+- Server image: the default JVM options (the Logback configuration file and the Vert.x logger) moved from the `JAVA_OPTS` environment variable to the entrypoint, and `JAVA_OPTS`, now empty by default, is added after them. Setting `JAVA_OPTS` (for instance to `-Xmx512m`) no longer drops the logging configuration. An option set in `JAVA_OPTS` still overrides a default one, so use `-Dlogback.configurationFile=...` to load another Logback configuration and `-XX:-DisableAttachMechanism` to attach a tool such as `jcmd` or a profiler to the running JVM ([GHSA-7675-xc8p-w6v2](https://github.com/yuzutech/kroki/security/advisories/GHSA-7675-xc8p-w6v2))
+
 ### Fixed
 
 - diagrams.net: the `kroki-diagramsnet` container now reads the port it listens on from `KROKI_DIAGRAMSNET_PORT`, the name used everywhere else. The former name, `KROKI_DIAGRAMNET_PORT` (without an "S"), still works ([#2330](https://github.com/yuzutech/kroki/pull/2330))
