@@ -122,6 +122,18 @@
       "rangeStrategy": "bump"
     },
     {
+      // Renovate ignores rangeStrategy on the custom managers, and the cargo versioning reads "1.1.0" as the ^1.1.0 range:
+      // a new minor or patch version satisfies it, so the versions annotated in the Java services and docs/antora.yml
+      // were left untouched. Read them as exact versions instead
+      matchManagers: [
+        'custom.regex',
+      ],
+      matchDatasources: [
+        'crate',
+      ],
+      versioning: 'semver',
+    },
+    {
       matchManagers: [
         'github-actions',
       ],
