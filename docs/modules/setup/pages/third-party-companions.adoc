@@ -78,6 +78,11 @@ The following third-party companion containers are available:
 |Message Sequence Charts rendered by https://gitlab.com/msc-generator/msc-generator[Msc-generator] (`png`, `svg` and `pdf`).
 |https://gitlab.com/msc-generator/msc-generator-kroki[GitLab]
 |https://hub.docker.com/r/homardkr/msc-generator-kroki[`homardkr/msc-generator-kroki`]
+
+|`pele`
+|https://mermaid.js.org[Mermaid] diagrams rendered by https://pele.run[Pele], without a browser and with its own layout and style (`svg`).
+|https://github.com/delanym/kroki-pele[GitHub]
+|https://github.com/delanym/kroki-pele/pkgs/container/kroki-pele[`ghcr.io/delanym/kroki-pele`]
 |===
 
 For instance, to run the Msc-generator companion, use the `docker-compose.yaml` above with the following service:
