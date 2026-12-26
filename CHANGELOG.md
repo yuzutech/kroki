@@ -11,6 +11,8 @@ versioned entry and uses it as the GitHub release notes.
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-26
+
 ### Added
 
 - Documentation: the third-party companions page now lists [kroki-pele](https://github.com/delanym/kroki-pele), which adds the `pele` diagram type. It renders Mermaid diagrams to SVG with [Pele](https://pele.run), without a browser and with its own layout and style ([#2351](https://github.com/yuzutech/kroki/pull/2351))
