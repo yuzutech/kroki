@@ -51,7 +51,7 @@ public class Diagramsnet implements DiagramService {
 
   @Override
   public String getVersion() {
-    return "16.2.4";
+    return "29.6.1";
   }
 
   @Override

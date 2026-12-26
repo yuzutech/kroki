@@ -273,6 +273,7 @@ try {
   await updateServiceGetVersion('Bytefield.java', diagramLibraryVersions.bytefield)
   await updateServiceGetVersion('D2.java', diagramLibraryVersions.d2)
   await updateServiceGetVersion('Dbml.java', diagramLibraryVersions.dbml)
+  await updateServiceGetVersion('Diagramsnet.java', diagramLibraryVersions.diagramsnet)
   await updateServiceGetVersion('Ditaa.java', diagramLibraryVersions.ditaa)
   await updateServiceGetVersion('Erd.java', diagramLibraryVersions.erd)
   await updateServiceGetVersion('Excalidraw.java', diagramLibraryVersions.excalidraw)
