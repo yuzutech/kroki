@@ -11,6 +11,10 @@ versioned entry and uses it as the GitHub release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- diagrams.net: the server reported the version 16.2.4 while the `kroki-diagramsnet` companion ships draw.io 29.6.1. `/health` and the OpenAPI description now give the right version, which `task updateVersions` reads from the draw.io assets like it does for the other diagram libraries ([#2354](https://github.com/yuzutech/kroki/pull/2354))
+
 ## [0.39.0] - 2026-12-26
 
 ### Added
