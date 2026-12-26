@@ -38,6 +38,7 @@ export const errorTests = [
   { engine: 'd2', file: 'd2.d2', message: /unknown shape "unknown"/ },
   { engine: 'wireviz', file: 'wireviz.yaml', message: /^Exception: X9 is not in connectors/ },
   { engine: 'tikz', file: 'tikz.tex', message: /Undefined control sequence/ },
+  { engine: 'tikz', file: 'tikz-font-directory.tex', message: /Invalid DVI file: font with a directory/ },
   { engine: 'lini', file: 'lini.lini', message: /error:/ },
 ]
 

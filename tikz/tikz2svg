@@ -116,13 +116,17 @@ case "$page" in
 esac
 
 tempdir=$(mktemp --directory)
+render_dir=
 
 cleanup() {
     if [ -f "$tempdir/file.log" ]; then
       # retrieve errors
       cat "$tempdir/file.log" | awk '/^\!/,/^l\.[0-9]+/ { print $0 }'
     fi
-    rm -rf $tempdir
+    rm -rf "$tempdir"
+    if [ -n "$render_dir" ]; then
+        rm -rf "$render_dir"
+    fi
 }
 
 trap cleanup 0
@@ -167,27 +171,34 @@ case "$output_format" in
         # Never let dvisvgm hand PostScript specials off to Ghostscript.
         "$bin_dir/dvi-strip-ps-specials" file.dvi
 
-        # Render from a clean directory that contains only the sanitized DVI.
+        # Render from a clean directory that contains only the sanitized DVI,
+        # once everything else the TeX job wrote is deleted.
         #
         # The untrusted TeX job runs with openout_any=p, which still lets it
-        # write files into its working directory. dvisvgm resolves fonts and
-        # other resources through kpathsea starting from the current
-        # directory, so a malicious file left next to file.dvi could be picked
-        # up instead of the installed one. In particular a virtual font (e.g.
-        # "utmr7t.vf" shadowing the installed Times virtual font) would be
-        # loaded and its character packets, which are nested DVI programs,
-        # executed - reintroducing PostScript specials that reach Ghostscript
-        # even though the top-level DVI was sanitized. dvi-strip-ps-specials
-        # only rewrites file.dvi, not the files dvisvgm resolves afterwards.
+        # write files into its working directory. A virtual font is one of
+        # them. Its character packets are nested DVI programs that dvisvgm
+        # executes, which reintroduces PostScript specials that reach
+        # Ghostscript even though the top-level DVI was sanitized, since
+        # dvi-strip-ps-specials only rewrites file.dvi and not the files that
+        # dvisvgm resolves afterwards.
+        #
+        # dvisvgm finds such a font in two ways. kpathsea starts its lookup
+        # from the current directory, so a font left next to file.dvi (e.g.
+        # "utmr7t.vf" shadowing the installed Times virtual font) is picked up
+        # instead of the installed one. A font map entry can also name the
+        # file by path ("../evil.vf"), in which case no search path is
+        # involved and a clean current directory is not enough.
         #
         # Running dvisvgm (and the dvitype page-count check, which also
-        # resolves TFM files) from an attacker-free directory keeps kpathsea
-        # from resolving any file the TeX job wrote: only the sanitized DVI is
-        # present, and everything else comes from the read-only texmf tree.
-        render_dir="$tempdir/render"
-        mkdir "$render_dir"
+        # resolves TFM files) from a new directory, after the working directory
+        # of the TeX job is deleted, leaves no file written by the document for
+        # dvisvgm to load, whatever the name or the path it is asked for. Only
+        # the sanitized DVI is present, and everything else comes from the
+        # read-only texmf tree.
+        render_dir=$(mktemp --directory)
         cp file.dvi "$render_dir/file.dvi"
         cd "$render_dir"
+        rm -rf "$tempdir"
 
         if [ -n "$page" ]; then
             # dvisvgm silently renders the last page when the requested page

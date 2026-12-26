@@ -2,30 +2,44 @@
 #
 # Usage: dvi-strip-ps-specials file.dvi
 #
-# Neutralizes, in place, every PostScript special (\special{ps:...},
-# \special{"...}, \special{!...}, \special{psfile=...}, \special{header=...},
-# ...) of a DVI file by overwriting its content with spaces. The file keeps the
-# exact same length, so all the DVI pointers remain valid, and dvisvgm ignores
-# these specials since they no longer start with a known prefix.
+# Neutralizes, in place, the specials of a DVI file that make dvisvgm run
+# PostScript code or load a file named by the document, by overwriting their
+# content with spaces:
+#
+# * the PostScript specials (\special{ps:...}, \special{"...}, \special{!...},
+#   \special{psfile=...}, \special{header=...}, ...)
+# * the font map specials (\special{pdf:mapline=...}, \special{pdf:mapfile=...})
+#
+# The file keeps the exact same length, so all the DVI pointers remain valid,
+# and dvisvgm ignores these specials since they no longer start with a known
+# prefix.
 #
 # dvisvgm hands PostScript specials off to Ghostscript, which it starts with
 # -dDELAYSAFER instead of -dSAFER. That allows the %pipe% device, and therefore
 # arbitrary command execution, as well as arbitrary file reads and writes. We
-# cannot rely on the dvisvgm --no-specials=ps option to disable them: a bug in
-# its argument parsing, introduced in dvisvgm 3.6, makes it silently ignore
-# any name passed to this option (https://github.com/mgieseki/dvisvgm/pull/306).
+# cannot rely on the dvisvgm --no-specials=ps option to disable them because a
+# bug in its argument parsing, introduced in dvisvgm 3.6, makes it silently
+# ignore any name passed to this option
+# (https://github.com/mgieseki/dvisvgm/pull/306).
 #
-# The whole file is parsed and validated (opcodes and the back pointers that
-# dvisvgm uses to locate pages), and the script fails if anything is
-# unexpected, so that dvisvgm cannot interpret the file differently.
+# The whole file is parsed and validated (opcodes, font names and the back
+# pointers that dvisvgm uses to locate pages), and the script fails if anything
+# is unexpected, so that dvisvgm cannot interpret the file differently.
 #
 # This only covers the top-level DVI. dvisvgm also executes the character
 # packets of the virtual fonts it resolves (they are nested DVI programs that
 # may contain their own specials), which this script does not rewrite. The
-# untrusted TeX job could write such a font next to the DVI and have dvisvgm
-# load it; tikz2svg prevents that by running dvisvgm from a directory that
-# holds nothing but the sanitized DVI, so no attacker-written file is on
-# dvisvgm's kpathsea search path.
+# untrusted TeX job could write such a font and have dvisvgm load it, so every
+# way for the document to choose the file behind a font is closed here:
+#
+# * A font map special maps a font name to any file, including a relative path
+#   such as "../evil.vf" that needs no search path. They are neutralized.
+# * A font definition names the font that kpathsea looks up. A name is rejected
+#   unless it is a plain file name, without a directory, a variable ("$NAME"),
+#   a brace expression or a "~".
+#
+# As a second layer, tikz2svg deletes everything the TeX job wrote before it
+# runs dvisvgm, from a directory that holds nothing but the sanitized DVI.
 
 use strict;
 use warnings;
@@ -36,6 +50,15 @@ my $path = shift @ARGV or die "Usage: dvi-strip-ps-specials file.dvi\n";
 # Ghostscript). dvisvgm matches them case-sensitively at the very beginning of
 # the special; be stricter and ignore case as well as leading whitespace.
 my $ps_special = qr/\A\s*(?:ps:|pst:|"|!|header=|headerfile=|psfile=|pdffile=)/i;
+
+# Font map specials (pdf:mapline and pdf:mapfile) of the dvisvgm PDF special
+# handler, which skips the whitespace that follows "pdf:". The other dvisvgm
+# special handlers (bgcolor, color, dvisvgm, em, html, papersize and tpic) do
+# not read any file.
+my $map_special = qr/\A\s*pdf:\s*map/i;
+
+# Names of the fonts installed in the TeX tree only use these characters.
+my $font_name = qr/\A[A-Za-z0-9_.+-]+\z/;
 
 open(my $fh, '+<:raw', $path) or die "Unable to open $path: $!\n";
 my $dvi = do { local $/; <$fh> };
@@ -70,7 +93,12 @@ sub font_def {
     skip($k + 12); # font number, checksum, scale and design size
     my $a = uint(1);
     my $l = uint(1);
-    skip($a + $l); # area and name
+    # The area is the directory of the font, which TeX leaves empty unless the
+    # document loads a font by path.
+    invalid('font with a directory') if $a > 0;
+    invalid('unexpected end of file') if $pos + $l > $len;
+    invalid('unsupported font name') unless substr($dvi, $pos, $l) =~ $font_name;
+    skip($l);
 }
 
 # Preamble
@@ -115,7 +143,8 @@ while (1) {
     } elsif ($op >= 239 && $op <= 242) { # xxx1-4 (special)
         my $k = uint($op - 238);
         invalid('unexpected end of file') if $pos + $k > $len;
-        if (substr($dvi, $pos, $k) =~ $ps_special) {
+        my $special = substr($dvi, $pos, $k);
+        if ($special =~ $ps_special || $special =~ $map_special) {
             substr($dvi, $pos, $k) = ' ' x $k;
             $stripped++;
         }
