@@ -18,6 +18,7 @@ versioned entry and uses it as the GitHub release notes.
 ### Changed
 
 - Server image: the default JVM options (the Logback configuration file and the Vert.x logger) moved from the `JAVA_OPTS` environment variable to the entrypoint, and `JAVA_OPTS`, now empty by default, is added after them. Setting `JAVA_OPTS` (for instance to `-Xmx512m`) no longer drops the logging configuration. An option set in `JAVA_OPTS` still overrides a default one, so use `-Dlogback.configurationFile=...` to load another Logback configuration and `-XX:-DisableAttachMechanism` to attach a tool such as `jcmd` or a profiler to the running JVM ([GHSA-7675-xc8p-w6v2](https://github.com/yuzutech/kroki/security/advisories/GHSA-7675-xc8p-w6v2))
+- Server image: the arm64 `yuzutech/kroki` image is built on Eclipse Temurin 21.0.13.1 again, like the amd64 image. It stayed on 21.0.13 since 0.37.1 because the arm64 image of 21.0.13.1 was not published yet ([#2352](https://github.com/yuzutech/kroki/pull/2352))
 
 ### Fixed
 
