@@ -159,7 +159,7 @@ export class Worker {
    */
   async _harden(page) {
     await page.evaluate(() => {
-      /* global mxStencilRegistry, mxObjectCodec */
+      /* global mxStencilRegistry, mxObjectCodec, mxCodec */
       // By default, the first use of a shape evaluates the scripts listed for
       // its library in mxStencilRegistry.libraries. The shapes are loaded
       // upfront instead (see below), as the draw.io application does, so the
@@ -172,6 +172,25 @@ export class Worker {
       const isExcluded = mxObjectCodec.prototype.isExcluded
       mxObjectCodec.prototype.isExcluded = function (obj, attr, ...args) {
         return forbiddenFields.includes(attr) || isExcluded.call(this, obj, attr, ...args)
+      }
+      // The codec resolves the id of every element in maps that it creates as
+      // arrays (objects, duplicates) or as a plain object (elements). With such
+      // a map, the id "__proto__" resolves to Array.prototype or
+      // Object.prototype, which the codec takes for an object decoded earlier,
+      // and the attributes and the children of the element are then written on
+      // that prototype. Whatever the codec assigns to these fields is replaced
+      // by a map without a prototype, where an id only finds what the codec
+      // stored under it.
+      for (const name of ['objects', 'duplicates', 'elements']) {
+        const map = Symbol(name)
+        Object.defineProperty(mxCodec.prototype, name, {
+          get() {
+            return this[map]
+          },
+          set(value) {
+            this[map] = value == null ? value : Object.assign(Object.create(null), value)
+          }
+        })
       }
     })
     await page.addScriptTag({ url: new URL('js/shapes-14-6-5.min.js', this.pageUrl).href })
