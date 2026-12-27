@@ -58,7 +58,7 @@ public class Plantuml implements DiagramService {
    * @see <a href="https://plantuml.com/preprocessing">PlantUML Preprocessing</a>
    */
   public static final Pattern INCLUDE_RX = Pattern.compile("^\\s*!include(?:url|sub)?\\s+(?<path>(?:(?<=\\\\)[ ]|[^ ])+)(.*)");
-  private static final Pattern STARTDITAA_BLOCK_RX = Pattern.compile("(?:^| +)@startditaa(?<opts>[ \\t]\\S*)?\\n(?<source>.*?) *@endditaa", Pattern.MULTILINE | Pattern.DOTALL);
+  private static final Pattern STARTDITAA_BLOCK_RX = Pattern.compile("(?:^| +)@startditaa(?<opts>[ \\t][^\\n]*)?\\n(?<source>.*?) *@endditaa", Pattern.MULTILINE | Pattern.DOTALL);
   private static final Pattern DITAA_KEYWORD_BOCK_RX = Pattern.compile("@startuml(:?\\s*)(?:^| +)ditaa(?:(?:\\((?<opts>[^)]*)\\))?| *)\\n(?<source>.*?) *@end(?:ditaa|uml)", Pattern.MULTILINE | Pattern.DOTALL);
   private static final Pattern START_BLOCK_RX = Pattern.compile("^(@start.*\\n)");
   private static final Pattern START_LINE_RX = Pattern.compile("^\\s*@start", Pattern.MULTILINE);
@@ -225,8 +225,10 @@ public class Plantuml implements DiagramService {
         return Future.failedFuture(new UnsupportedFormatException(fileFormat.getName(), "ditaa", DitaaCommand.SUPPORTED_FORMATS));
       }
       logging.reroute("plantuml", "ditaa", ditaaContext.getSource(), fileFormat);
+      // the options of the request take precedence over the options written in the diagram
+      JsonObject ditaaOptions = DitaaCommand.parseOptions(ditaaContext.getOptions()).mergeIn(options);
       // found a ditaa context, delegate to the optimized ditaa service
-      return vertx.executeBlocking(() -> Buffer.buffer(ditaaCommand.convert(ditaaContext.getSource(), fileFormat, options)));
+      return vertx.executeBlocking(() -> Buffer.buffer(ditaaCommand.convert(ditaaContext.getSource(), fileFormat, ditaaOptions)));
     } else {
       // ...otherwise, continue with PlantUML
       return vertx.executeBlocking(() -> {
