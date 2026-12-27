@@ -129,6 +129,59 @@ class DiagramHandlerTest {
     verify(mockDiagramService).convert(eq("Bob -> Alice : hello"), eq("plantuml"), eq(FileFormat.SVG), any());
   }
 
+  @Test
+  void should_select_highest_weighted_format_from_accept_header() {
+    DiagramService firstService = mockDiagramService(Lists.newArrayList(FileFormat.PNG, FileFormat.SVG), null);
+    MockDiagramRequest firstRequest = new MockDiagramRequest();
+    firstRequest.setMethod(HttpMethod.POST);
+    firstRequest.setAcceptHeader("image/svg+xml, image/png;q=0.8");
+    firstRequest.setContentType("text/plain");
+    firstRequest.setBodyAsString("Bob -> Alice : hello");
+    firstRequest.setPath("/plantuml");
+    new DiagramHandler(firstService).createPost("plantuml").handle(firstRequest.getRoutingContext());
+    verify(firstService).convert(eq("Bob -> Alice : hello"), eq("plantuml"), eq(FileFormat.SVG), any());
+
+    DiagramService secondService = mockDiagramService(Lists.newArrayList(FileFormat.PNG, FileFormat.SVG), null);
+    MockDiagramRequest secondRequest = new MockDiagramRequest();
+    secondRequest.setMethod(HttpMethod.POST);
+    secondRequest.setAcceptHeader("image/png;q=0.5, image/svg+xml;q=0.9");
+    secondRequest.setContentType("text/plain");
+    secondRequest.setBodyAsString("Bob -> Alice : hello");
+    secondRequest.setPath("/plantuml");
+    new DiagramHandler(secondService).createPost("plantuml").handle(secondRequest.getRoutingContext());
+    verify(secondService).convert(eq("Bob -> Alice : hello"), eq("plantuml"), eq(FileFormat.SVG), any());
+  }
+
+  @Test
+  void should_preserve_header_order_for_equal_accept_weights() {
+    DiagramService mockDiagramService = mockDiagramService(Lists.newArrayList(FileFormat.SVG, FileFormat.PNG), null);
+    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
+    mockDiagramRequest.setMethod(HttpMethod.POST);
+    mockDiagramRequest.setAcceptHeader("image/png, image/svg+xml");
+    mockDiagramRequest.setContentType("text/plain");
+    mockDiagramRequest.setBodyAsString("Bob -> Alice : hello");
+    mockDiagramRequest.setPath("/plantuml");
+
+    new DiagramHandler(mockDiagramService).createPost("plantuml").handle(mockDiagramRequest.getRoutingContext());
+    verify(mockDiagramService).convert(eq("Bob -> Alice : hello"), eq("plantuml"), eq(FileFormat.PNG), any());
+  }
+
+  @Test
+  void should_ignore_accept_format_with_zero_quality() {
+    DiagramService mockDiagramService = mockDiagramService(Lists.newArrayList(FileFormat.PNG, FileFormat.SVG), null);
+    MockDiagramRequest mockDiagramRequest = new MockDiagramRequest();
+    mockDiagramRequest.setMethod(HttpMethod.POST);
+    mockDiagramRequest.setAcceptHeader("image/png;q=0");
+    mockDiagramRequest.setContentType("text/plain");
+    mockDiagramRequest.setBodyAsString("Bob -> Alice : hello");
+    mockDiagramRequest.setPath("/plantuml");
+
+    RoutingContext routingContext = mockDiagramRequest.getRoutingContext();
+    new DiagramHandler(mockDiagramService).createPost("plantuml").handle(routingContext);
+    verify(routingContext).fail(any(UnsupportedMimeTypeException.class));
+    verify(mockDiagramService, never()).convert(any(), any(), any(), any());
+  }
+
   /**
    * Request:
    * <p>
