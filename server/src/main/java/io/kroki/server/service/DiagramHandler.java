@@ -25,7 +25,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class DiagramHandler {
 
@@ -191,22 +190,27 @@ public class DiagramHandler {
   }
 
   private FileFormat getOutputFileFormatFromAcceptHeaders(String serviceName, RoutingContext routingContext) {
-    List<String> mimeTypes = routingContext.parsedHeaders()
+    List<MIMEHeader> acceptedHeaders = routingContext.parsedHeaders()
       .accept()
       .stream()
-      .sorted(Comparator.comparingInt(ParsedHeaderValue::weightedOrder))
-      .map(ParsedHeaderValue::value)
-      .collect(Collectors.toList());
+      .sorted(Comparator.comparingInt(ParsedHeaderValue::weightedOrder).reversed())
+      .toList();
     List<FileFormat> supportedFormats = service.getSupportedFormats();
-    if (mimeTypes.isEmpty()) {
+    if (acceptedHeaders.isEmpty()) {
       throw new UndefinedOutputFormatException(serviceName, supportedFormats);
     }
-    for (String mimeType : mimeTypes) {
-      FileFormat fileFormat = ContentType.get(mimeType);
+    for (MIMEHeader accept : acceptedHeaders) {
+      if (accept.weight() <= 0) {
+        continue;
+      }
+      FileFormat fileFormat = ContentType.get(accept.value());
       if (fileFormat != null && supportedFormats.contains(fileFormat)) {
         return fileFormat;
       }
     }
+    List<String> mimeTypes = acceptedHeaders.stream()
+      .map(ParsedHeaderValue::value)
+      .toList();
     throw new UnsupportedMimeTypeException(mimeTypes, serviceName, supportedFormats);
   }
 

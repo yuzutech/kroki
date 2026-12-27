@@ -7,6 +7,8 @@ import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.http.HttpServerResponse;
 import io.vertx.ext.web.*;
+import io.vertx.ext.web.impl.HeaderParser;
+import io.vertx.ext.web.impl.ParsableMIMEValue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,8 +61,14 @@ public class MockDiagramRequest {
     when(mimeHeader.component()).thenReturn(parts[0]);
     when(mimeHeader.subComponent()).thenReturn(parts[1]);
     when(mimeHeader.weightedOrder()).thenReturn(weightedOrder);
+    when(mimeHeader.weight()).thenReturn(weightedOrder > 0 ? 1.0f : 0.0f);
     when(mimeHeader.value()).thenReturn(mimeType);
     accepts.add(mimeHeader);
+  }
+
+  public void setAcceptHeader(String acceptHeader) {
+    accepts.clear();
+    accepts.addAll(HeaderParser.sort(HeaderParser.convertToParsedHeaderValues(acceptHeader, ParsableMIMEValue::new)));
   }
 
   public void addParam(String key, String value) {
