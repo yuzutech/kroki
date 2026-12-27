@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -59,6 +60,27 @@ class PlantumlDitaaTest {
     Buffer result = convert("@startditaa\n" + DITAA + "@endditaa", FileFormat.SVG).await(5, TimeUnit.SECONDS);
 
     assertThat(result.toString()).isEqualTo("args: --svg -\n" + DITAA);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "@startditaa -E -S scale=2 \n" + DITAA + "@endditaa",
+    "@startditaa < --no-separation, --no-shadows, scale=2\n" + DITAA + "@endditaa",
+    "@startuml\nditaa(-E, --no-shadows, scale=2)\n" + DITAA + "@enduml",
+  })
+  void should_pass_the_options_of_the_diagram_to_ditaa(String source) throws TimeoutException {
+    Buffer result = convert(source, FileFormat.SVG).await(5, TimeUnit.SECONDS);
+
+    assertThat(result.toString()).isEqualTo("args: --svg --no-separation --scale 2 --no-shadows -\n" + DITAA);
+  }
+
+  @Test
+  void should_prefer_the_options_of_the_request() throws TimeoutException {
+    JsonObject options = new JsonObject().put("scale", "3").put("round-corners", "");
+    Buffer result = plantuml.convert("@startditaa -E scale=2\n" + DITAA + "@endditaa", "plantuml", FileFormat.SVG, options)
+      .await(5, TimeUnit.SECONDS);
+
+    assertThat(result.toString()).isEqualTo("args: --svg --no-separation --round-corners --scale 3 -\n" + DITAA);
   }
 
   @Test

@@ -14,6 +14,7 @@ versioned entry and uses it as the GitHub release notes.
 ### Fixed
 
 - diagrams.net: the server reported the version 16.2.4 while the `kroki-diagramsnet` companion ships draw.io 29.6.1. `/health` and the OpenAPI description now give the right version, which `task updateVersions` reads from the draw.io assets like it does for the other diagram libraries ([#2354](https://github.com/yuzutech/kroki/pull/2354))
+- PlantUML: the options written in an embedded Ditaa diagram are no longer ignored. `@startditaa -E -S`, `@startditaa < --no-shadows, scale=0.7` and `ditaa(--no-shadows, scale=0.7)` in a `@startuml` block are now passed to Ditaa, and the options of the request take precedence. The supported ones are `-A`/`--no-antialias`, `-E`/`--no-separation`, `-r`/`--round-corners`, `-S`/`--no-shadows`, `-T`/`--transparent` and `scale=<number>`, any other text is ignored. A `@startditaa` line with several options no longer returns a PNG image when another format is requested ([#2355](https://github.com/yuzutech/kroki/pull/2355))
 
 ## [0.39.0] - 2026-12-26
 

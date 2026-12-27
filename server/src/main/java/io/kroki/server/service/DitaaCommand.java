@@ -11,6 +11,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class DitaaCommand {
 
@@ -25,6 +28,16 @@ public class DitaaCommand {
   private static final DiagramOption BACKGROUND = DiagramOption.value("background", "Background color as a six-digit hexadecimal number, for instance FF0000. Overridden by transparent.");
   private static final DiagramOption TRANSPARENT = DiagramOption.flag("transparent", "Use a transparent background.");
 
+  // options that can be written in a PlantUML diagram, see https://plantuml.com/ditaa
+  private static final Map<String, DiagramOption> INLINE_FLAGS = Map.of(
+    "-A", NO_ANTIALIAS, "--no-antialias", NO_ANTIALIAS,
+    "-E", NO_SEPARATION, "--no-separation", NO_SEPARATION,
+    "-r", ROUND_CORNERS, "--round-corners", ROUND_CORNERS,
+    "-S", NO_SHADOWS, "--no-shadows", NO_SHADOWS,
+    "-T", TRANSPARENT, "--transparent", TRANSPARENT);
+  private static final Pattern INLINE_SCALE_RX = Pattern.compile("scale=(?<scale>[0-9]+(?:\\.[0-9]+)?)");
+  private static final Pattern INLINE_SEPARATOR_RX = Pattern.compile("[\\s,<]+");
+
   private final String binPath;
   private final Commander commander;
   private static final Logger logger = LoggerFactory.getLogger(DitaaCommand.class);
@@ -32,6 +45,27 @@ public class DitaaCommand {
   public DitaaCommand(JsonObject config) {
     this.binPath = config.getString("KROKI_DITAA_BIN_PATH", "ditaa");
     this.commander = new Commander(config);
+  }
+
+  /**
+   * Translate the options written in a PlantUML diagram, for instance {@code < --no-shadows, scale=0.7}, into diagram options.
+   * The text comes from the diagram and ends up on a command line, so anything that is not a known option is ignored.
+   */
+  static JsonObject parseOptions(String inlineOptions) {
+    JsonObject options = new JsonObject();
+    if (inlineOptions == null) {
+      return options;
+    }
+    for (String inlineOption : INLINE_SEPARATOR_RX.split(inlineOptions)) {
+      DiagramOption flag = INLINE_FLAGS.get(inlineOption);
+      Matcher scaleMatcher = INLINE_SCALE_RX.matcher(inlineOption);
+      if (flag != null) {
+        options.put(flag.name(), "");
+      } else if (scaleMatcher.matches()) {
+        options.put(SCALE.name(), scaleMatcher.group("scale"));
+      }
+    }
+    return options;
   }
 
   public byte[] convert(String source, FileFormat format, JsonObject options) throws IOException, InterruptedException {

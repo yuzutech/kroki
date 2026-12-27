@@ -645,6 +645,34 @@ public class PlantumlServiceTest {
     );
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {" -E -S", " -E ", " < --no-shadows, scale=0.7"})
+  void should_find_ditaa_context_with_several_startditaa_opts(String options) {
+    DitaaContext ditaaContext = Plantuml.findDitaaContext("@startditaa" + options + "\n" +
+      "+-----------+\n" +
+      "@endditaa");
+    assertThat(ditaaContext).isNotNull();
+    assertThat(ditaaContext.getOptions()).isEqualTo(options);
+    assertThat(ditaaContext.getSource()).isEqualTo("+-----------+\n");
+  }
+
+  @Test
+  void should_parse_ditaa_options() {
+    assertThat(DitaaCommand.parseOptions(null)).isEmpty();
+    assertThat(DitaaCommand.parseOptions("")).isEmpty();
+    assertThat(DitaaCommand.parseOptions(" -A -E -r -S -T").fieldNames())
+      .containsExactlyInAnyOrder("no-antialias", "no-separation", "round-corners", "no-shadows", "transparent");
+    assertThat(DitaaCommand.parseOptions(" < --no-antialias,--no-separation, --round-corners --no-shadows,--transparent").fieldNames())
+      .containsExactlyInAnyOrder("no-antialias", "no-separation", "round-corners", "no-shadows", "transparent");
+    assertThat(DitaaCommand.parseOptions("--no-shadows, scale=0.7"))
+      .isEqualTo(new JsonObject().put("no-shadows", "").put("scale", "0.7"));
+  }
+
+  @Test
+  void should_ignore_unknown_ditaa_options() {
+    assertThat(DitaaCommand.parseOptions("-o /tmp/file --config=file scale=-1 scale=2;ls scale= $(ls) --help")).isEmpty();
+  }
+
   @Test
   void should_find_ditaa_context_with_startditaa_without_opts() {
     DitaaContext ditaaContext = Plantuml.findDitaaContext("@startditaa\n" +
