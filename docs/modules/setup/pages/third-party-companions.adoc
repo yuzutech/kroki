@@ -83,6 +83,11 @@ The following third-party companion containers are available:
 |https://mermaid.js.org[Mermaid] diagrams rendered by https://pele.run[Pele], without a browser and with its own layout and style (`svg`).
 |https://github.com/delanym/kroki-pele[GitHub]
 |https://github.com/delanym/kroki-pele/pkgs/container/kroki-pele[`ghcr.io/delanym/kroki-pele`]
+
+|`isotopo`
+|Network and architecture diagrams rendered from YAML by iso-topology in plan or isometric view (`svg`).
+|https://github.com/NexusFox88/kroki-isotopo[GitHub]
+|https://github.com/NexusFox88/kroki-isotopo/pkgs/container/kroki-isotopo[`ghcr.io/nexusfox88/kroki-isotopo`]
 |===
 
 For instance, to run the Msc-generator companion, use the `docker-compose.yaml` above with the following service:
